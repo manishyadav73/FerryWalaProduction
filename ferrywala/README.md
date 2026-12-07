@@ -3,18 +3,20 @@
 Helping local vendors find where customers are. Customers find fresh vendors nearby and send requests; vendors open the app and see **today's best opportunity**: which area to go to, what to carry and when, based on explainable demand signals.
 
 * `frontend/` React 19 + Vite, Leaflet/OpenStreetMap, STOMP for live updates
-* `backend/backend/` Spring Boot 3.5, Java 17, JPA, MySQL (H2 for dev), JWT
+* `../backend/` Spring Boot 3.5, Java 17, JPA, MySQL (H2 for local demos), JWT
 * `docs/API.md` endpoint reference and the demand-scoring rules
 * `docs/UI_UX_AUDIT.md` page-by-page animation / UI audit and what was verified
 * `docs/AI_CONCIERGE.md` how the AI Concierge, meeting coordination and support cases work and what protects them
-* `backend/backend/db/migrations/` reference SQL for the Concierge/meeting/support tables (optional; the app creates them by default)
+* `../backend/db/migrations/` reference SQL for the Concierge/meeting/support tables (optional; the app creates them by default)
 
 ## Run locally (no MySQL needed)
 
+Start each terminal in the repository’s `ferrywala/` directory. The `local` profile resets its data on restart. The `dev` profile continues to use MySQL.
+
 ```bash
 # terminal 1: backend with in-memory H2 and a dev-only JWT secret
-cd backend/backend
-SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
+cd ../backend
+SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
 
 # terminal 2: frontend (proxies /api and /ws to localhost:8080)
 cd frontend
@@ -74,8 +76,8 @@ See [docs/WINDOWS.md](docs/WINDOWS.md). Full audit, security notes, deployment a
 ## Tests
 
 ```bash
-cd frontend && npm install && npm run lint && npm test && npm run build   # 18 tests
-cd backend/backend && ./mvnw test      # needs Maven Central access
+(cd frontend && npm ci && npm run lint && npm test && npm run build)
+cd ../backend && ./mvnw test      # needs Maven Central access
 ```
 
 ## Notes

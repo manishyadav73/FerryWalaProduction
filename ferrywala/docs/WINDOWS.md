@@ -2,15 +2,17 @@
 
 Install once: **Node.js 22 LTS**, **JDK 17 or newer** (Temurin), and **Git** is optional. Check in PowerShell: `node -v` and `java -version`.
 
+Start each terminal in the repository’s `ferrywala` directory.
+
 ## 1. Backend (terminal 1)
 ```powershell
-cd backend\backend
-$env:SPRING_PROFILES_ACTIVE="dev"
+cd ..\backend
+$env:SPRING_PROFILES_ACTIVE="local"
 # optional first admin (min 10 chars), created once:
 $env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="a-long-password-123"
 .\mvnw.cmd spring-boot:run
 ```
-Wait for "Started BackendApplication". Dev mode uses an in-memory database: **data resets on every restart**. Without SMTP, no emails are sent (the log says so).
+Wait for "Started BackendApplication". Local mode uses an in-memory database: **data resets on every restart**. Without SMTP, no emails are sent (the log says so).
 
 ## 2. Frontend (terminal 2)
 ```powershell
@@ -29,5 +31,5 @@ Open http://localhost:5173.
 ## Run the checks
 ```powershell
 cd frontend; npm run lint; npm run build
-cd ..\backend\backend; .\mvnw.cmd test
+cd ..\..\backend; .\mvnw.cmd test
 ```

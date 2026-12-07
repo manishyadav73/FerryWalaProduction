@@ -2,9 +2,11 @@ package backend.repository;
 
 import backend.model.CustomerOrder;
 import backend.model.OrderStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -36,6 +38,12 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
     @EntityGraph(attributePaths = {"vendor", "customer"})
     List<CustomerOrder> findByStatusOrderByCreatedAtDesc(OrderStatus status, Pageable pageable);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from CustomerOrder o where o.id = :id")
+    Optional<CustomerOrder> findByIdForUpdate(@Param("id") Long id);
+
+    long countByVendorIdAndStatusAndUpdatedAtGreaterThanEqual(Long vendorId, OrderStatus status, Instant since);
+
     long countByStatus(OrderStatus status);
 
     long countByVendorIdAndStatus(Long vendorId, OrderStatus status);
@@ -46,7 +54,7 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
     BigDecimal sumTotalByStatus(@Param("status") OrderStatus status);
 
     @Query("select coalesce(sum(o.totalAmount), 0) from CustomerOrder o "
-            + "where o.vendor.id = :vendorId and o.status = :status and o.createdAt >= :since")
+            + "where o.vendor.id = :vendorId and o.status = :status and o.updatedAt >= :since")
     BigDecimal sumVendorTotalSince(@Param("vendorId") Long vendorId, @Param("status") OrderStatus status,
                                    @Param("since") Instant since);
 

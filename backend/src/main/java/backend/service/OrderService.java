@@ -163,7 +163,7 @@ public class OrderService {
 
     @Transactional
     public OrderDto cancelByCustomer(Long customerId, Long orderId) {
-        CustomerOrder o = orders.findWithPartiesById(orderId)
+        CustomerOrder o = orders.findByIdForUpdate(orderId)
                 .filter(x -> x.getCustomer().getId().equals(customerId))
                 .orElseThrow(() -> ApiException.notFound("Order not found."));
         if (o.getStatus() != OrderStatus.PENDING && o.getStatus() != OrderStatus.ACCEPTED) {
@@ -236,7 +236,7 @@ public class OrderService {
     @Transactional
     public OrderDto transition(Long vendorUserId, Long orderId, OrderStatus next) {
         Vendor vendor = vendorService.vendorOf(vendorUserId);
-        CustomerOrder o = orders.findWithPartiesById(orderId)
+        CustomerOrder o = orders.findByIdForUpdate(orderId)
                 .filter(x -> x.getVendor().getId().equals(vendor.getId()))
                 .orElseThrow(() -> ApiException.notFound("Order not found."));
         OrderStatus current = o.getStatus();
@@ -274,9 +274,8 @@ public class OrderService {
                 + orders.countByVendorIdAndStatus(vendor.getId(), OrderStatus.ON_THE_WAY);
         BigDecimal today = orders.sumVendorTotalSince(vendor.getId(), OrderStatus.COMPLETED, startOfToday);
         BigDecimal week = orders.sumVendorTotalSince(vendor.getId(), OrderStatus.COMPLETED, sevenDays);
-        long completedToday = orders.findByVendorIdAndStatusInOrderByCreatedAtDesc(vendor.getId(),
-                        Set.of(OrderStatus.COMPLETED), PageRequest.of(0, 200)).stream()
-                .filter(x -> !x.getUpdatedAt().isBefore(startOfToday)).count();
+        long completedToday = orders.countByVendorIdAndStatusAndUpdatedAtGreaterThanEqual(
+                vendor.getId(), OrderStatus.COMPLETED, startOfToday);
         return new VendorStats(pending, open, completedToday, today, week, vendor.getAverageRating(),
                 vendor.getRatingCount());
     }
@@ -296,7 +295,7 @@ public class OrderService {
         for (OrderItem item : itemsByProductId(o)) {
             Product p = products.findByIdForUpdate(item.getProductId()).orElse(null);
             if (p == null) {
-                continue; // deleted since the request was placed; nothing to reserve
+                throw ApiException.conflict("PRODUCT_GONE", item.getProductName() + " is no longer available.");
             }
             if (p.getStock() < item.getQuantity()) {
                 throw ApiException.conflict("OUT_OF_STOCK", "Not enough " + p.getName()

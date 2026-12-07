@@ -1,6 +1,6 @@
 // Single place that talks to the backend. No hard-coded hosts: the base is
 // "/api" (same origin / dev proxy) unless VITE_API_BASE_URL is set at build.
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(/\/+$/, '')
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
 const API_ORIGIN = API_BASE.startsWith('http') ? new URL(API_BASE).origin : ''
 const TOKEN_KEY = 'fw_token'
 const TIMEOUT_MS = 15000
@@ -39,7 +39,9 @@ export function mediaUrl(path) {
 async function request(path, { method = 'GET', body, signal, form } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
-  if (signal) signal.addEventListener('abort', () => controller.abort(), { once: true })
+  const cancel = () => controller.abort()
+  if (signal?.aborted) cancel()
+  else signal?.addEventListener('abort', cancel, { once: true })
 
   const token = tokenStore.get()
   const headers = { Accept: 'application/json' }
@@ -60,6 +62,7 @@ async function request(path, { method = 'GET', body, signal, form } = {}) {
     throw new ApiError("Can't reach FerryWala right now. Check your connection and try again.", { code: 'NETWORK' })
   } finally {
     clearTimeout(timer)
+    signal?.removeEventListener('abort', cancel)
   }
 
   let data = null

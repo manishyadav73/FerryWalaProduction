@@ -33,7 +33,7 @@ public final class OrderDtos {
 
             @NotEmpty(message = "Add at least one product.")
             @Size(max = 30, message = "Too many items in one request.")
-            List<@Valid OrderItemRequest> items,
+            List<@NotNull @Valid OrderItemRequest> items,
 
             @Size(max = 300, message = "Note must be under 300 characters.")
             String note,
