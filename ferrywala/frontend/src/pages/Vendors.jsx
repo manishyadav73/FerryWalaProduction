@@ -5,6 +5,7 @@ import LazyMap from '../components/LazyMap'
 import LocationPicker from '../components/LocationPicker'
 import { EmptyState, ErrorState, ListSkeleton } from '../components/States'
 import VendorCard from '../components/VendorCard'
+import WelcomeJourney from '../components/WelcomeJourney'
 import { useAuth } from '../context/Auth'
 import { useLocation2 } from '../context/Location'
 import { useToast } from '../context/Toast'
@@ -68,6 +69,7 @@ function NeedForm({ location }) {
 export default function Vendors() {
   const { t } = useI18n()
   useTitle(t('vendors.title'))
+  const { user } = useAuth()
   const { location, setLocation } = useLocation2()
   const [category, setCategory] = useState('')
   const [radius, setRadius] = useState(5)
@@ -102,7 +104,8 @@ export default function Vendors() {
   if (!location || changing) {
     return (
       <div className="page narrow stack">
-        <div>
+        {user?.role === 'CUSTOMER' && <WelcomeJourney role="CUSTOMER"/>}
+        <div id="fw-find-vendors">
           <h1>{t('vendors.findTitle')}</h1>
           <p className="muted">{t('vendors.findSub')}</p>
         </div>
@@ -119,7 +122,8 @@ export default function Vendors() {
 
   return (
     <div className="page stack">
-      <div className="spread">
+      {user?.role === 'CUSTOMER' && <WelcomeJourney role="CUSTOMER"/>}
+      <div className="spread" id="fw-find-vendors">
         <div>
           <h1 className="h1-sm">{t('vendors.title')}</h1>
           <button type="button" className="link" onClick={() => setChanging(true)}><Icon name="pin" size={16} /> {location.label} · {t('common.change')}</button>

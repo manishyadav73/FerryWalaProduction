@@ -4,6 +4,7 @@ import CountUp from '../../components/CountUp'
 import Icon from '../../components/Icon'
 import LazyMap from '../../components/LazyMap'
 import Onboarding from '../../components/Onboarding'
+import WelcomeJourney from '../../components/WelcomeJourney'
 import OpportunityCard from '../../components/OpportunityCard'
 import { EmptyState, ErrorState, ListSkeleton } from '../../components/States'
 import { useAuth } from '../../context/Auth'
@@ -39,7 +40,7 @@ function OnlineToggle({ vendor, onChange }) {
 }
 
 export default function Dashboard() {
-  const { t, pname, windowLabel, dist } = useI18n()
+  const { t, pname, windowLabel, dist, errMsg } = useI18n()
   useTitle(t('nav.today'))
   const { user } = useAuth()
   const toast = useToast()
@@ -48,6 +49,7 @@ export default function Dashboard() {
   const stats = useAsync((s) => api.vendorStats(s), [])
   const products = useAsync((s) => api.vendorProducts(s), [])
   const [map, setMap] = useState(false)
+  const [goingOnline, setGoingOnline] = useState(false)
 
   useLive('/user/queue/orders', () => { stats.reload() })
 
@@ -55,11 +57,14 @@ export default function Dashboard() {
   const o = opp.data
 
   async function goOnline() {
-    try { me.setData(await api.vendorStatus(true)); toast.success(t('dash.nowOnline')) } catch (e) { toast.error(e.message) }
+    if (!vendor || goingOnline || vendor.online) return
+    setGoingOnline(true)
+    try { me.setData(await api.vendorStatus(true)); toast.success(t('dash.nowOnline')) } catch (e) { toast.error(errMsg(e)) } finally { setGoingOnline(false) }
   }
 
   return (
     <div className="page stack">
+      <WelcomeJourney role="VENDOR" vendor={vendor} pending={stats.data?.pending} onGoOnline={goOnline} busy={goingOnline}/>
       <div className="spread">
         <div>
           <p className="muted">{t('dash.namaste', { name: user.name.split(' ')[0] })}</p>

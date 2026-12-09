@@ -52,7 +52,7 @@ function VerifyBanner() {
 }
 
 export default function Shell() {
-  const { user } = useAuth()
+  const { user, languageReady, confirmLanguage } = useAuth()
   const cart = useCart()
   const { pathname } = useLocation()
   const { t } = useI18n()
@@ -68,6 +68,8 @@ export default function Shell() {
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
     main.current?.focus({ preventScroll: true })
   }, [pathname])
+
+  if (user && !languageReady) return <LanguagePicker onChoose={confirmLanguage} />
 
   return (
     <div className="shell">
@@ -90,7 +92,6 @@ export default function Shell() {
       <OfflineBanner />
       <VerifyBanner />
       <main id="main" className="main" tabIndex={-1} ref={main} key={pathname}><Outlet /></main>
-      <LanguagePicker />
       {(user?.role === 'CUSTOMER' || user?.role === 'VENDOR') && (
         <AssistantLauncher role={user.role} hidden={isLanding || pathname === '/cart' || pathname.startsWith('/meet/')} />
       )}

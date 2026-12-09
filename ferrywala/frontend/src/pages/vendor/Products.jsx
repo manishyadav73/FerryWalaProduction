@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Icon from '../../components/Icon'
 import { EmptyState, ErrorState, ListSkeleton } from '../../components/States'
 import { useToast } from '../../context/Toast'
@@ -67,7 +68,8 @@ export default function Products() {
   useTitle(t('nav.products'))
   const toast = useToast()
   const { loading, error, data, reload } = useAsync((s) => api.vendorProducts(s), [])
-  const [editing, setEditing] = useState(null)
+  const [params] = useSearchParams()
+  const [editing, setEditing] = useState(() => params.get('add') === '1' ? { ...EMPTY } : null)
 
   async function toggle(p) {
     try { await api.vendorSetAvailability(p.id, !p.available); reload() } catch (e) { toast.error(errMsg(e)) }
