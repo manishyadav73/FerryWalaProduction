@@ -138,6 +138,26 @@ class AuthServicePasswordResetTest {
     }
 
     @Test
+    void pendingAccountCanRequestNewConfirmationWithCorrectPassword() {
+        when(users.findByEmail("asha@example.com")).thenReturn(Optional.of(user));
+        when(mail.isEnabled()).thenReturn(true);
+        var req = new backend.dto.AuthDtos.LoginRequest("asha@example.com", "OldPassw0rd");
+        auth.resendPendingVerification(req);
+        ArgumentCaptor<String> raw = ArgumentCaptor.forClass(String.class);
+        verify(mail).sendVerification(anyString(), anyString(), raw.capture());
+        assertEquals(AuthService.sha256Hex(raw.getValue()), user.getVerificationToken());
+        assertFalse(user.isEmailVerified());
+    }
+
+    @Test
+    void pendingConfirmationRejectsWrongPassword() {
+        when(users.findByEmail("asha@example.com")).thenReturn(Optional.of(user));
+        var req = new backend.dto.AuthDtos.LoginRequest("asha@example.com", "WrongPassw0rd");
+        assertThrows(ApiException.class, () -> auth.resendPendingVerification(req));
+        verify(mail, never()).sendVerification(anyString(), anyString(), anyString());
+    }
+
+    @Test
     void garbageTokensAreRejected() {
         assertThrows(ApiException.class, () -> auth.resetPassword("", "NewPassw0rd"));
         assertThrows(ApiException.class, () -> auth.resetPassword("x".repeat(200), "NewPassw0rd"));

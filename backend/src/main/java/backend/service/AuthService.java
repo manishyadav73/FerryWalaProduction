@@ -188,9 +188,43 @@ public class AuthService {
         return new MessageResponse("Email confirmed. Thank you!");
     }
 
+    /**
+     * Recovery for accounts unable to sign in before verifying. Require the
+     * correct password and keep email verification mandatory; no JWT is issued.
+     */
+    @Transactional
+    public MessageResponse resendPendingVerification(LoginRequest req) {
+        String identifier = req.identifier().trim().toLowerCase(Locale.ROOT);
+        User user = (identifier.contains("@") ? users.findByEmail(identifier) : users.findByUsername(identifier))
+                .orElse(null);
+        boolean ok = encoder.matches(req.password(), user != null ? user.getPasswordHash() : dummyHash);
+        if (user == null || !ok) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS",
+                    "Incorrect email/username or password.");
+        }
+        if (!user.isEnabled()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_SUSPENDED",
+                    "This account has been suspended. Please contact support.");
+        }
+        if (user.isEmailVerified()) return new MessageResponse("Your email is already confirmed.");
+        if (user.getVerificationExpiresAt() != null &&
+                user.getVerificationExpiresAt().isAfter(Instant.now().plus(VERIFICATION_TTL).minusSeconds(60))) {
+            return new MessageResponse("A confirmation was requested recently. Check your inbox or try again in a minute.");
+        }
+        if (!mail.isEnabled()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "EMAIL_UNAVAILABLE",
+                    "Email sending is temporarily unavailable. Please try again later.");
+        }
+        return resendForUser(user);
+    }
+
     @Transactional
     public MessageResponse resendVerification(Long userId) {
         User user = users.findById(userId).orElseThrow(() -> ApiException.unauthorized("Please sign in again."));
+        return resendForUser(user);
+    }
+
+    private MessageResponse resendForUser(User user) {
         if (user.isEmailVerified()) {
             return new MessageResponse("Your email is already confirmed.");
         }
@@ -201,7 +235,7 @@ public class AuthService {
         final String toName = user.getName();
         AfterCommit.run(() -> mail.sendVerification(toEmail, toName, rawToken));
         return new MessageResponse(mail.isEnabled()
-                ? "We've sent a new confirmation email."
+                ? "Confirmation email requested. Check your inbox and spam folder."
                 : "Email sending isn't set up on this server yet.");
     }
 

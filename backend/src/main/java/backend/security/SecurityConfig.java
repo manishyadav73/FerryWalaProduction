@@ -117,7 +117,8 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/login",
                                 "/api/auth/forgot-password",
-                                "/api/auth/reset-password"
+                                "/api/auth/reset-password",
+                                "/api/auth/resend-pending-verification"
                         ).permitAll()
 
                         .requestMatchers(

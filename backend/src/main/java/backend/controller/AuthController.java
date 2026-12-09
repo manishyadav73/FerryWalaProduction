@@ -59,6 +59,11 @@ public class AuthController {
         return auth.verifyEmail(token);
     }
 
+    @PostMapping("/resend-pending-verification")
+    public MessageResponse resendPending(@Valid @RequestBody LoginRequest req) {
+        return auth.resendPendingVerification(req);
+    }
+
     @PostMapping("/resend-verification")
     public MessageResponse resend() {
         return auth.resendVerification(CurrentUser.require().getUserId());

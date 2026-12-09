@@ -30,6 +30,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("forgot", "POST", "/api/auth/forgot-password", 5, 10 * 60_000),
             new Rule("reset", "POST", "/api/auth/reset-password", 10, 10 * 60_000),
             new Rule("resend", "POST", "/api/auth/resend-verification", 3, 10 * 60_000),
+            new Rule("resendPending", "POST", "/api/auth/resend-pending-verification", 3, 10 * 60_000),
             new Rule("signal", "POST", "/api/demand/signals", 40, 60_000),
             new Rule("order", "POST", "/api/orders", 20, 10 * 60_000),
             new Rule("upload", "POST", "/api/vendor/me/image", 10, 10 * 60_000),

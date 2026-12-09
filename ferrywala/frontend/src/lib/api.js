@@ -98,6 +98,7 @@ export const api = {
   verifyEmail: (token) => request(`/auth/verify-email${qs({ token })}`),
   forgotPassword: (email) => request('/auth/forgot-password', { method: 'POST', body: { email } }),
   resetPassword: (token, password) => request('/auth/reset-password', { method: 'POST', body: { token, password } }),
+  resendPendingVerification: (b) => request('/auth/resend-pending-verification', { method: 'POST', body: b }),
   resendVerification: () => request('/auth/resend-verification', { method: 'POST' }),
   // public browsing
   nearby: (p, signal) => request(`/vendors/nearby${qs(p)}`, { signal }),
