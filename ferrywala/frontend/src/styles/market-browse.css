@@ -1,0 +1,17 @@
+/* Customer marketplace: restrained editorial storefronts, real vendor photographs. */
+.fw-customer-market{gap:22px;max-width:1200px}
+.fw-customer-market.narrow{max-width:760px}
+.fw-market-search-head{padding-top:6px;align-items:center}
+.fw-market-search-head h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.15;color:#203c2e}
+.fw-market-filters{background:#fffdf7;border:1px solid #d9cdb7;border-radius:16px;padding:16px;box-shadow:0 5px 16px #302b1808}
+.fw-market-filters .search-row .input{min-height:50px;border-radius:10px}
+.fw-market-filters .chip-btn{min-height:40px;border-radius:9px}
+.fw-customer-market .vendor-grid{gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fw-customer-market .vc-wrap{min-width:0}
+.fw-customer-market .vendor-card{min-height:135px;border:1px solid #d9cdb7;background:#fffdf7;border-radius:14px;box-shadow:0 4px 12px #302b1808;padding:16px 40px 16px 16px;align-items:center;transition:border-color .2s,background .2s}
+.fw-customer-market .vendor-card:hover{border-color:#91a184;background:#f8f3e6}
+.fw-customer-market .vendor-card .avatar{flex-shrink:0;object-fit:cover;border-radius:11px!important}
+.fw-customer-market .vc-body{min-width:0;overflow-wrap:anywhere}
+.fw-customer-market .need{border-radius:14px;border:1px solid #d9cdb7;background:#fffdf7}
+@media(max-width:760px){.fw-customer-market{gap:16px}.fw-customer-market .vendor-grid{grid-template-columns:1fr}.fw-market-filters{padding:12px}.fw-customer-market .vendor-card{min-height:112px}}
+@media(prefers-reduced-motion:reduce){.fw-customer-market .vendor-card{transition:none}}

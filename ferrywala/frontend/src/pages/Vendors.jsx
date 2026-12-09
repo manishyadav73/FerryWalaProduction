@@ -103,7 +103,7 @@ export default function Vendors() {
 
   if (!location || changing) {
     return (
-      <div className="page narrow stack">
+      <div className="page narrow stack fw-customer-market">
         {user?.role === 'CUSTOMER' && <WelcomeJourney role="CUSTOMER"/>}
         <div id="fw-find-vendors">
           <h1>{t('vendors.findTitle')}</h1>
@@ -121,9 +121,9 @@ export default function Vendors() {
   }
 
   return (
-    <div className="page stack">
+    <div className="page stack fw-customer-market">
       {user?.role === 'CUSTOMER' && <WelcomeJourney role="CUSTOMER"/>}
-      <div className="spread" id="fw-find-vendors">
+      <div className="spread fw-market-search-head" id="fw-find-vendors">
         <div>
           <h1 className="h1-sm">{t('vendors.title')}</h1>
           <button type="button" className="link" onClick={() => setChanging(true)}><Icon name="pin" size={16} /> {location.label} · {t('common.change')}</button>
@@ -134,7 +134,7 @@ export default function Vendors() {
         </div>
       </div>
 
-      <div className="filters stack-sm">
+      <div className="filters stack-sm fw-market-filters">
         <div className="search-row">
           <label className="sr-only" htmlFor="vq">{t('vendors.searchLabel')}</label>
           <input id="vq" className="input" type="search" placeholder={t('vendors.searchPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} />

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CountUp from '../../components/CountUp'
+import Avatar from '../../components/Avatar'
 import Icon from '../../components/Icon'
 import LazyMap from '../../components/LazyMap'
 import Onboarding from '../../components/Onboarding'
@@ -40,7 +41,7 @@ function OnlineToggle({ vendor, onChange }) {
 }
 
 export default function Dashboard() {
-  const { t, pname, windowLabel, dist, errMsg } = useI18n()
+  const { t, pname, windowLabel, dist, errMsg, speechLang } = useI18n()
   useTitle(t('nav.today'))
   const { user } = useAuth()
   const toast = useToast()
@@ -55,6 +56,7 @@ export default function Dashboard() {
 
   const vendor = me.data
   const o = opp.data
+  const date = new Intl.DateTimeFormat(speechLang, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
   async function goOnline() {
     if (!vendor || goingOnline || vendor.online) return
@@ -63,29 +65,29 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="page stack">
+    <div className="page fw-market-dashboard">
+      <header className="fw-market-header">
+        <div className="fw-market-identity">
+          <Avatar name={vendor?.shopName || user.name} src={vendor?.imageUrl} category={vendor?.category} size={58} rounded={15}/>
+          <div className="fw-market-name"><p>{t('dash.namaste', { name: user.name.split(' ')[0] })}</p><h1>{vendor?.shopName ?? t('nav.today')}</h1><span><Icon name="clock" size={14}/> {date}{vendor?.area && <> · <Icon name="pin" size={14}/> {vendor.area}</>}</span></div>
+        </div>
+        {vendor && <OnlineToggle vendor={vendor} onChange={(v) => me.setData(v)}/>}
+      </header>
+      {me.error && <ErrorState error={me.error} onRetry={me.reload}/>}
       <WelcomeJourney role="VENDOR" vendor={vendor} pending={stats.data?.pending} onGoOnline={goOnline} busy={goingOnline}/>
-      <div className="spread">
-        <div>
-          <p className="muted">{t('dash.namaste', { name: user.name.split(' ')[0] })}</p>
-          <h1 className="h1-sm">{vendor?.shopName ?? t('nav.today')}</h1>
-        </div>
-        {vendor && <OnlineToggle vendor={vendor} onChange={(v) => me.setData(v)} />}
-      </div>
-
-      {me.error && <ErrorState error={me.error} onRetry={me.reload} />}
-
-      {vendor && products.data && <Onboarding me={vendor} productCount={products.data.length} onGoOnline={goOnline} />}
-
-      {stats.data && (
-        <div className="stats">
-          <Link to="/vendor/requests" className={`stat ${stats.data.pending > 0 ? 'attn' : ''}`}><b><CountUp value={stats.data.pending} /></b><span>{t('dash.newRequests')}</span></Link>
-          <div className="stat"><b><CountUp value={stats.data.open} /></b><span>{t('dash.open')}</span></div>
-          <div className="stat"><b><CountUp value={stats.data.completedToday} /></b><span>{t('dash.doneToday')}</span></div>
-          <div className="stat"><b><CountUp value={stats.data.revenueToday} format={money} /></b><span>{t('dash.today')}</span></div>
-        </div>
-      )}
-
+      <section className="fw-market-ledger" aria-label={t('nav.today')}>
+        <div className="fw-ledger-heading"><h2>{t('nav.today')}</h2><span>{date}</span></div>
+        {stats.loading && !stats.data && <ListSkeleton count={1}/>}
+        {stats.error && <ErrorState error={stats.error} onRetry={stats.reload}/>}
+        {stats.data && <div className="fw-ledger-grid">
+          <Link to="/vendor/requests" className={`fw-ledger-cell ${stats.data.pending > 0 ? 'fw-ledger-attn' : ''}`}><span className="fw-ledger-icon"><Icon name="bell" size={20}/></span><span>{t('dash.newRequests')}</span><b><CountUp value={stats.data.pending}/></b><Icon className="fw-ledger-arrow" name="chevron" size={18}/></Link>
+          <div className="fw-ledger-cell"><span className="fw-ledger-icon"><Icon name="box" size={20}/></span><span>{t('dash.open')}</span><b><CountUp value={stats.data.open}/></b></div>
+          <div className="fw-ledger-cell"><span className="fw-ledger-icon"><Icon name="check" size={20}/></span><span>{t('dash.doneToday')}</span><b><CountUp value={stats.data.completedToday}/></b></div>
+          <div className="fw-ledger-cell fw-ledger-revenue"><span className="fw-ledger-icon"><Icon name="receipt" size={20}/></span><span>{t('dash.today')}</span><b><CountUp value={stats.data.revenueToday} format={money}/></b></div>
+        </div>}
+      </section>
+      <div className="fw-workspace">
+        <section className="fw-demand-column stack-sm" aria-label={t('opp.best')}>
       {opp.loading && !o && <ListSkeleton count={1} />}
       {opp.error && <ErrorState error={opp.error} onRetry={opp.reload} title={t('dash.oppFail')} />}
 
@@ -123,6 +125,14 @@ export default function Dashboard() {
           </ul>
         </section>
       )}
+        </section>
+        <aside className="fw-workspace-side stack-sm">
+          {vendor && products.data && <Onboarding me={vendor} productCount={products.data.length} onGoOnline={goOnline}/>}
+          {products.error && <ErrorState error={products.error} onRetry={products.reload}/>}
+          <Link className="fw-shop-shortcut" to="/vendor/products"><Icon name="tag" size={24}/><span><b>{t('nav.products')}</b>{products.data && <small>{products.data.length}</small>}</span><Icon name="chevron" size={20}/></Link>
+          <Link className="fw-shop-shortcut" to="/vendor/profile"><Icon name="store" size={24}/><span><b>{t('nav.profile')}</b><small>{vendor?.shopName}</small></span><Icon name="chevron" size={20}/></Link>
+        </aside>
+      </div>
     </div>
   )
 }
