@@ -4,6 +4,43 @@ const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '
 const API_ORIGIN = API_BASE.startsWith('http') ? new URL(API_BASE).origin : ''
 const TOKEN_KEY = 'fw_token'
 const TIMEOUT_MS = 15000
+const AUTH_TIMEOUT_MS = 30000
+const WARMUP_LIMIT_MS = 240000
+let warming = null
+let lastReadyAt = 0
+
+// A sleeping free instance may return an HTML loading page or a gateway error.
+// Probe only the public health endpoint; never automatically replay a POST.
+async function checkBackend() {
+  const deadline = Date.now() + WARMUP_LIMIT_MS
+  while (Date.now() < deadline) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new ApiError('You are offline. Check your internet connection.', { code: 'NETWORK' })
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), Math.min(12000, Math.max(1, deadline - Date.now())))
+    try {
+      const res = await fetch(API_ORIGIN + '/actuator/health', {
+        signal: controller.signal, cache: 'no-store', headers: { Accept: 'application/json' },
+      })
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+        const health = await res.json()
+        if (health.status === 'UP') { lastReadyAt = Date.now(); return }
+      }
+    } catch { /* a cold service may not respond yet */ }
+    finally { clearTimeout(timer) }
+    if (Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 4000))
+  }
+  throw new ApiError('FerryWala is still starting or temporarily unavailable. Please try again.', { code: 'SERVER_STARTING' })
+}
+
+// Only use the readiness gate for the remote production backend. Local
+// development and same-origin proxies keep their existing request behavior.
+export function warmBackend() {
+  if (!import.meta.env.PROD || !API_ORIGIN || Date.now() - lastReadyAt < 30000) return Promise.resolve()
+  if (!warming) warming = checkBackend().finally(() => { warming = null })
+  return warming
+}
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'ERROR', details = {} } = {}) {
@@ -37,8 +74,11 @@ export function mediaUrl(path) {
 }
 
 async function request(path, { method = 'GET', body, signal, form } = {}) {
+  const auth = path.startsWith('/auth/')
+  if (auth) await warmBackend()
+  if (signal?.aborted) throw new ApiError('Cancelled', { code: 'ABORTED' })
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), auth ? AUTH_TIMEOUT_MS : TIMEOUT_MS)
   const cancel = () => controller.abort()
   if (signal?.aborted) cancel()
   else signal?.addEventListener('abort', cancel, { once: true })
@@ -58,7 +98,7 @@ async function request(path, { method = 'GET', body, signal, form } = {}) {
     res = await fetch(`${API_BASE}${path}`, { method, headers, body: payload, signal: controller.signal })
   } catch (e) {
     if (signal?.aborted) throw new ApiError('Cancelled', { code: 'ABORTED' })
-    if (e?.name === 'AbortError') throw new ApiError('This is taking too long. Check your connection and try again.', { code: 'TIMEOUT' })
+    if (e?.name === 'AbortError') throw new ApiError(auth ? 'The server is slow to respond. Please try again.' : 'This is taking too long. Check your connection and try again.', { code: 'TIMEOUT' })
     throw new ApiError("Can't reach FerryWala right now. Check your connection and try again.", { code: 'NETWORK' })
   } finally {
     clearTimeout(timer)

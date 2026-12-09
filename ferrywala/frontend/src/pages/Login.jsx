@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
 import { homeFor } from '../components/ProtectedRoute'
@@ -6,10 +6,10 @@ import { useAuth } from '../context/Auth'
 import { useToast } from '../context/Toast'
 import { useI18n } from '../i18n'
 import { useTitle } from '../lib/useTitle'
-import { api } from '../lib/api'
+import { api, warmBackend } from '../lib/api'
 
 export default function Login() {
-  const { t, errMsg } = useI18n()
+  const { t, errMsg, lang } = useI18n()
   useTitle(t('auth.signIn'))
   const { user, login } = useAuth()
   const toast = useToast()
@@ -22,6 +22,13 @@ export default function Login() {
   const [error, setError] = useState('')
   const [needsVerification, setNeedsVerification] = useState(false)
   const [resendMessage, setResendMessage] = useState('')
+  const [starting, setStarting] = useState(true)
+  useEffect(() => {
+    let active = true
+    warmBackend().catch(() => {}).finally(() => { if (active) setStarting(false) })
+    return () => { active = false }
+  }, [])
+  const startingText = ({ en: 'Connecting to FerryWala. The server may be waking up.', hi: 'फ़ेरीवाला से जुड़ रहे हैं। सर्वर चालू हो रहा हो सकता है।', ta: 'ஃபெரிவாலாவுடன் இணைக்கிறது. சேவையகம் தொடங்கிக் கொண்டிருக்கலாம்.' })[lang]
 
   if (user) return <Navigate to={state?.from || homeFor(user)} replace />
 
@@ -65,6 +72,7 @@ export default function Login() {
           <h1>{t('auth.welcomeBack')}</h1>
           <p className="muted">{t('auth.signInSub')}</p>
         </div>
+        {starting && <p className="muted small" role="status"><Icon name="clock" size={18}/> {startingText}</p>}
         {error && <p className="form-error shake" role="alert" key={error}>{error}</p>}
         <label className="field">
           <span>{t('auth.identifier')}</span>
