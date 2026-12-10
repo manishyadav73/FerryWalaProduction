@@ -74,3 +74,12 @@
  .shell .auth-card{padding:14px}
  .fw-creator-credit{padding:10px 12px}
 }
+
+/* Creator signature: shared visual identity, scoped to the credit only. */
+.fw-creator-credit{display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 18px;background:#f8f3e8;border:1px solid #d8c8a5;border-radius:14px;color:#153d2b;max-width:100%}
+.fw-creator-credit small,.wg-credit small{font:italic 500 .83rem Georgia,serif;letter-spacing:normal;color:#8b6b3e}
+.fw-creator-credit strong{font:italic 700 clamp(1.4rem,3vw,1.95rem)/1.25 Georgia,serif;color:#153d2b;text-decoration:none;letter-spacing:normal}
+.fw-creator-credit b,.wg-credit b{font-size:.84rem;font-weight:650;color:#294d39;line-height:1.35}
+.fw-creator-credit span{font:400 .73rem/1.5 system-ui,sans-serif;color:#605745;overflow-wrap:anywhere}
+.fw-signature-rule{display:block;position:relative;width:min(100%,125px);height:1px;background:#b69255;margin:7px auto;flex:none}
+.fw-signature-rule::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;background:#b69255;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #f8f3e8;box-sizing:content-box}

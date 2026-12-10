@@ -24,3 +24,5 @@
 @media(prefers-reduced-motion:reduce){.wg-panel button{transition:none}.wg-panel button:active{transform:none}}
 
 .wg-arena{display:block;width:100%;aspect-ratio:6/5;border-radius:14px;touch-action:none;user-select:none;cursor:crosshair;background:#203e31;border:2px solid #b4c49e}.wg-arena:focus-visible{outline:3px solid #436b95;outline-offset:3px}.wg-crush-preview{display:flex;justify-content:space-around;align-items:center;min-height:120px;position:relative;border-radius:14px;background:linear-gradient(150deg,#254a36,#162d23);overflow:hidden;font-size:2rem}.wg-crush-preview span:nth-child(2n){transform:translateY(-14px)}.wg-crush-preview span:nth-child(2n+1){transform:translateY(14px)}.wg-crush-preview .wg-crush-blade{position:absolute;font-size:2.6rem;top:42%;left:42%;filter:drop-shadow(0 0 9px #f9dd85)}
+
+.wg-credit{gap:5px}.wg-credit strong{font:italic 700 clamp(1.55rem,3vw,1.95rem)/1.25 Georgia,serif;color:#153d2b}.wg-credit small{font:italic 500 .83rem Georgia,serif;letter-spacing:normal;color:#8b6b3e}.wg-credit b{font-size:.84rem;color:#294d39}.wg-credit .fw-signature-rule{margin-block:7px}

@@ -40,7 +40,7 @@ export default function Landing() {
           </div>
           <a className="ms-text-link" href="#try">{t('hero.try')}<Icon name="chevron" size={17}/></a>
           <Link className="ms-text-link" to="/vendors?scope=all"><Icon name="store" size={18}/>{t('directory.title')}<Icon name="chevron" size={17}/></Link>
-          <div className="fw-creator-credit" lang="en" dir="ltr"><span>Developed by</span><strong>Manish Yadav</strong></div>
+          <div className="fw-creator-credit" lang="en" dir="ltr"><small>Every street has a story.</small><strong>Manish Yadav</strong><i className="fw-signature-rule" aria-hidden="true"/><b>The mind behind FerryWala</b><span>Built for every gali. Inspired by every vendor.</span></div>
         </div>
         <MarketPhoto/>
       </div>
@@ -86,7 +86,7 @@ export default function Landing() {
     </section>
     <section className="ms-final"><div className="ms-wrap ms-final-inner"><p className="ms-kicker">FerryWala</p><h2>{t('land.finalH')}</h2><div className="ms-cta-row"><Link className="ms-btn ms-gold" to="/vendors">{t('land.ctaFind')}<Icon name="chevron" size={18}/></Link><Link className="ms-btn ms-outline" to={vendorLink}>{vendorLabel}</Link></div></div></section>
     <footer className="ms-footer"><div className="ms-wrap"><div className="ms-footer-grid">
-      <div><Logo/><p>{t('hero.footer')}</p><div className="fw-creator-credit fw-creator-footer" lang="en" dir="ltr"><span>Developed by</span><strong>Manish Yadav</strong></div></div>
+      <div><Logo/><p>{t('hero.footer')}</p><div className="fw-creator-credit fw-creator-footer" lang="en" dir="ltr"><small>Every street has a story.</small><strong>Manish Yadav</strong><i className="fw-signature-rule" aria-hidden="true"/><b>The mind behind FerryWala</b><span>Built for every gali. Inspired by every vendor.</span></div></div>
       <nav aria-label={t('land.explore')}><h3>{t('land.explore')}</h3><Link to="/vendors">{t('land.ctaFindShort')}</Link><Link to={vendorLink}>{vendorLabel}</Link><a href="#faq">{t('land.faq')}</a></nav>
       <nav aria-label={t('land.account')}><h3>{t('land.account')}</h3><Link to={user ? homeFor(user) : '/login'}>{user ? t('land.ctaDashboard') : t('nav.signIn')}</Link>{!user && <Link to="/register">{t('auth.createAccount')}</Link>}<Link to="/privacy">{t('land.privacy')}</Link></nav>
     </div><p className="ms-footer-note">© {new Date().getFullYear()} FerryWala. {t('land.footerNote')}</p></div></footer>

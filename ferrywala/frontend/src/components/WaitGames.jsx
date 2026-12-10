@@ -95,6 +95,6 @@ export default function WaitGames({waiting}) {
       <div className="wg-game-head"><strong>{c[game]}</strong><button type="button" className="wg-reset" onClick={()=>setGame(null)}>{c.close}</button></div>
       {game==='crush'?<FruitCrush c={c}/>:game==='cart'?<Cart c={c}/>:game==='route'?<Route c={c}/>:<Tycoon c={c}/>}
     </>}
-    <div className="wg-credit" lang="en" dir="ltr"><small>Every street has a story.</small><strong>Manish Yadav</strong><span>Crafted for every gali, every vendor.</span></div>
+    <div className="wg-credit" lang="en" dir="ltr"><small>Every street has a story.</small><strong>Manish Yadav</strong><i className="fw-signature-rule" aria-hidden="true"/><b>The mind behind FerryWala</b><span>Built for every gali. Inspired by every vendor.</span></div>
   </aside>
 }
