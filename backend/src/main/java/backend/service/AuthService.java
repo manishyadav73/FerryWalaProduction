@@ -99,10 +99,11 @@ public class AuthService {
         String username = req.username().trim().toLowerCase(Locale.ROOT);
 
         Map<String, String> taken = new LinkedHashMap<>();
-        if (users.existsByEmail(email)) {
+        var matches = users.findByEmailOrUsername(email, username);
+        if (matches.stream().anyMatch(u -> email.equalsIgnoreCase(u.getEmail()))) {
             taken.put("email", "Email already registered.");
         }
-        if (users.existsByUsername(username) || RESERVED_USERNAMES.contains(username)) {
+        if (RESERVED_USERNAMES.contains(username) || matches.stream().anyMatch(u -> username.equalsIgnoreCase(u.getUsername()))) {
             taken.put("username", "Username already taken.");
         }
         if (!taken.isEmpty()) {
@@ -129,12 +130,13 @@ public class AuthService {
             throw ApiException.conflict("ACCOUNT_EXISTS", "Email or username is already in use.");
         }
 
+        Long vendorId = null;
         if (req.role() == Role.VENDOR) {
             Vendor vendor = new Vendor();
             vendor.setUser(user);
             vendor.setShopName(shopName);
             vendor.setCategory(category);
-            vendors.save(vendor);
+            vendorId = vendors.save(vendor).getId();
         }
 
         final String toEmail = user.getEmail();
@@ -142,7 +144,8 @@ public class AuthService {
         AfterCommit.run(() -> mail.sendVerification(toEmail, toName, rawToken));
 
         String token = requireVerification ? null : jwt.generateToken(user.getId(), user.getRole());
-        return new AuthResponse(token, toDto(user));
+        return new AuthResponse(token, new UserDto(user.getId(), user.getName(), user.getUsername(),
+                user.getEmail(), user.getRole(), user.isEmailVerified(), vendorId));
     }
 
     @Transactional(readOnly = true)

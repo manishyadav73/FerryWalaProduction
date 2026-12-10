@@ -5,7 +5,10 @@ const API_ORIGIN = API_BASE.startsWith('http') ? new URL(API_BASE).origin : ''
 const TOKEN_KEY = 'fw_token'
 const TIMEOUT_MS = 15000
 const AUTH_TIMEOUT_MS = 30000
-const WARMUP_LIMIT_MS = 240000
+const WARMUP_LIMIT_MS = 300000
+// The host idles after 15 minutes, not 30 seconds. Reuse recent successful responses
+// for two minutes to avoid a redundant DB-backed health request before every auth call.
+const READY_TTL_MS = 120000
 let warming = null
 let probing = null
 let lastReadyAt = 0
@@ -37,7 +40,7 @@ function probeBackend() {
 // Start the real user's connection while they read the homepage or fill the
 // form. One attempt only: do not keep an idle free service awake artificially.
 export function prewarmBackend() {
-  if (!remoteProduction() || warming || Date.now() - lastReadyAt < 30000 || navigator.onLine === false) return
+  if (!remoteProduction() || warming || Date.now() - lastReadyAt < READY_TTL_MS || navigator.onLine === false) return
   void probeBackend()
 }
 
@@ -54,7 +57,7 @@ async function checkBackend() {
 }
 
 export function warmBackend() {
-  if (!remoteProduction() || Date.now() - lastReadyAt < 30000) return Promise.resolve()
+  if (!remoteProduction() || Date.now() - lastReadyAt < READY_TTL_MS) return Promise.resolve()
   if (!warming) warming = checkBackend().finally(() => { warming = null })
   return warming
 }
@@ -122,6 +125,8 @@ async function request(path, { method = 'GET', body, signal, form } = {}) {
     signal?.removeEventListener('abort', cancel)
   }
 
+  // A genuine JSON API response (including application validation errors) proves the backend is awake.
+  if (res.status < 500 && res.headers.get('content-type')?.includes('application/json')) lastReadyAt = Date.now()
   let data = null
   if (res.status !== 204) {
     const type = res.headers.get('content-type') || ''
