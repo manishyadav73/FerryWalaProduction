@@ -3,6 +3,8 @@ import en from './en'
 import hi from './hi'
 import ta from './ta'
 import { PRODUCT_NAMES } from './products'
+import marketCopy from './marketCopy'
+import { homeSections } from './homeSections'
 
 import { regionalLanguages, regionalDicts, plannedLanguages } from './regional'
 const settingsKeys=['title','personal','save','password','current','new','confirm','mismatch','saved','passwordSaved','emailLocked']
@@ -12,7 +14,9 @@ const settingsRows={
  ta:['அமைப்புகள்','தனிப்பட்ட தகவல்கள்','மாற்றங்களைச் சேமிக்கவும்','கடவுச்சொல்லை மாற்றவும்','தற்போதைய கடவுச்சொல்','புதிய கடவுச்சொல்','புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்','கடவுச்சொற்கள் பொருந்தவில்லை.','தகவல் சேமிக்கப்பட்டது.','கடவுச்சொல் மாற்றப்பட்டது.','மின்னஞ்சலை மாற்ற தனி சரிபார்ப்பு தேவை.']
 }
 const settings=code=>Object.fromEntries(settingsKeys.map((k,i)=>['settings.'+k,settingsRows[code][i]]))
-const DICTS = { en:{...en,...settings('en')}, hi:{...hi,...settings('hi')}, ta:{...ta,...settings('ta')}, ...regionalDicts }
+const base = { en:{...en,...settings('en')}, hi:{...hi,...settings('hi')}, ta:{...ta,...settings('ta')}, ...regionalDicts }
+const DICTS = Object.fromEntries(Object.entries(base).map(([code,dict])=>[code,{...dict,...homeSections[code],...marketCopy[code]}]))
+const source = DICTS.en
 const KEY = 'fw_lang'
 
 /** Add a language: create i18n/<code>.js with the same keys, import it above, and list it here. */
@@ -47,7 +51,7 @@ function hourWord(lang, h) {
   return t0(lang, `time.part${p}`)
 }
 function t0(lang, key) {
-  return DICTS[lang][key] ?? en[key] ?? key
+  return DICTS[lang][key] ?? source[key] ?? key
 }
 
 export function LanguageProvider({ children }) {
@@ -56,6 +60,7 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = lang
+    document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr'
   }, [lang])
 
   const setLang = useCallback((code) => {
@@ -65,7 +70,7 @@ export function LanguageProvider({ children }) {
   }, [])
 
   const value = useMemo(() => {
-    const t = (key, vars) => fill(DICTS[lang][key] ?? en[key] ?? key, vars)
+    const t = (key, vars) => fill(DICTS[lang][key] ?? source[key] ?? key, vars)
     const hour = (h) => {
       const x = ((Math.round(h) % 24) + 24) % 24
       const h12 = x % 12 === 0 ? 12 : x % 12
@@ -80,12 +85,16 @@ export function LanguageProvider({ children }) {
       plannedLanguages,
       speechLang: LANGUAGES.find((l) => l.code === lang).speech,
       t,
-      has: (key) => key in DICTS[lang] || key in en,
+      has: (key) => key in DICTS[lang] || key in source,
       hour,
       windowLabel: (w) => (w ? `${hour(w.startHour)} – ${hour(w.endHour)}` : ''),
       pname: (name) => {
         if (!name || lang === 'en') return name
-        const hit = PRODUCT_NAMES[String(name).trim().toLowerCase()]
+        const product = String(name).trim().toLowerCase()
+        const marketKey = 'hero.q.'+product
+        if (marketKey in DICTS[lang]) return DICTS[lang][marketKey]
+        if ('product.'+product in DICTS[lang]) return DICTS[lang]['product.'+product]
+        const hit = PRODUCT_NAMES[product]
         return hit?.[lang] ?? name
       },
       errMsg: (err) => (err?.code && key_(`err.${err.code}`, lang) ? t(`err.${err.code}`) : err?.message || t('err.generic')),
@@ -105,7 +114,7 @@ export function LanguageProvider({ children }) {
 }
 
 function key_(key, lang) {
-  return key in DICTS[lang] || key in en
+  return key in DICTS[lang] || key in source
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

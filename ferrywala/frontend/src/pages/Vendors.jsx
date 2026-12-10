@@ -67,7 +67,7 @@ function NeedForm({ location }) {
 }
 
 export default function Vendors() {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   useTitle(t('vendors.title'))
   const { user } = useAuth()
   const { location, setLocation } = useLocation2()
@@ -82,7 +82,6 @@ export default function Vendors() {
   const [query,setQuery] = useState(q.trim())
   const [sort,setSort] = useState('nearest')
   const [limit,setLimit] = useState(9)
-  const labels=({en:['vendors found','Nearest','Top rated','Open first','Show more vendors','Updating results','Clear filters'],hi:['विक्रेता मिले','सबसे पास','अधिक रेटिंग','खुले पहले','और विक्रेता देखें','नतीजे अपडेट हो रहे हैं','फ़िल्टर हटाएँ'],ta:['விற்பவர்கள் கிடைத்தனர்','அருகில்','அதிக மதிப்பீடு','திறந்திருப்பவர்கள் முதலில்','மேலும் விற்பவர்களைக் காண்க','முடிவுகள் புதுப்பிக்கப்படுகின்றன','வடிகட்டிகளை நீக்கு']})[lang]||['vendors found','Nearest','Top rated','Open first','Show more vendors','Updating results','Clear filters']
   useEffect(()=>{const timer=setTimeout(()=>setQuery(q.trim()),200);return ()=>clearTimeout(timer)},[q])
   useEffect(()=>{setLimit(9)},[query,category,radius,onlineOnly,sort,location?.lat,location?.lng])
   const { loading, error, data, reload, setData } = useAsync(
@@ -165,7 +164,7 @@ export default function Vendors() {
         </div>
       </div>
 
-      <div className="fw-browse-count"><span role="status">{loading?labels[5]:error?'':sorted.length+' '+labels[0]}</span><label className="inline-field"><select className="input input-sm" aria-label={t('vendors.title')+' · '+labels[1]} value={sort} onChange={e=>setSort(e.target.value)}><option value="nearest">{labels[1]}</option><option value="rating">{labels[2]}</option><option value="open">{labels[3]}</option></select></label></div>
+      <div className="fw-browse-count"><span role="status">{loading?t('browse.updating'):error?'':t('browse.count',{n:sorted.length})}</span><label className="inline-field"><select className="input input-sm" aria-label={t('vendors.title')+' · '+t('browse.nearest')} value={sort} onChange={e=>setSort(e.target.value)}><option value="nearest">{t('browse.nearest')}</option><option value="rating">{t('browse.rating')}</option><option value="open">{t('browse.open')}</option></select></label></div>
       {loading && !data && <ListSkeleton />}
       {error && <ErrorState error={error} onRetry={reload} />}
 
@@ -177,10 +176,10 @@ export default function Vendors() {
         data.length === 0 ? (
           <EmptyState icon="store" title={t('vendors.none')}>
             {onlineOnly || category || query ? t('vendors.noneFilter') : t('vendors.noneHere')}
-            <button type="button" className="btn btn-ghost" onClick={()=>{setQ('');setCategory('');setOnlineOnly(false);setRadius(5)}}>{labels[6]}</button>
+            <button type="button" className="btn btn-ghost" onClick={()=>{setQ('');setCategory('');setOnlineOnly(false);setRadius(5)}}>{t('browse.clear')}</button>
           </EmptyState>
         ) : (
-          <><div className="vendor-grid stagger">{sorted.slice(0,limit).map((v) => <VendorCard key={v.id} v={v} />)}</div>{sorted.length>limit&&<button type="button" className="btn btn-ghost fw-browse-more" onClick={()=>setLimit(n=>n+9)}>{labels[4]} <Icon name="chevron" size={18}/></button>}</>
+          <><div className="vendor-grid stagger">{sorted.slice(0,limit).map((v) => <VendorCard key={v.id} v={v} />)}</div>{sorted.length>limit&&<button type="button" className="btn btn-ghost fw-browse-more" onClick={()=>setLimit(n=>n+9)}>{t('browse.more')} <Icon name="chevron" size={18}/></button>}</>
         )
       )}
 

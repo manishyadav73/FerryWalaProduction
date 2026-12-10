@@ -55,3 +55,15 @@
 @media(max-width:1000px){.fw-public-links{display:none}.fw-public-menu{display:grid}.fw-editorial .ms-hero-grid{gap:30px}.fw-search-location{max-width:none;width:100%;border-right:0;border-bottom:1px solid var(--fw-line)}.fw-search-bar form{padding-left:7px}.fw-photo-vendor{left:-10px}}
 @media(max-width:740px){.fw-editorial .ms-hero-grid{grid-template-columns:1fr;gap:20px}.fw-photo-feature{max-width:480px;width:100%;margin:auto}.fw-photo-arch{aspect-ratio:4/4.5}.fw-photo-vendor{left:0;top:42%}.fw-photo-demand{right:0}.fw-public-nav{padding:10px 12px;gap:7px}.fw-public-brand{font-size:1.25rem;gap:6px}.fw-public-brand svg{width:30px;height:30px}.fw-public-actions{gap:5px}.fw-public-login{display:none}.fw-photo-float{padding:9px;gap:7px;min-height:55px}.fw-photo-monogram{width:35px;height:35px}.fw-area-inner{padding:15px}.fw-editorial .ms-hero h1{font-size:clamp(2.5rem,10vw,4.1rem)}}
 @media(prefers-reduced-motion:reduce){.fw-photo-arch img{transition:none}}
+
+/* Regional scripts need their own letter rhythm and room for longer labels. */
+html:not([lang=en]) .fw-editorial :is(h1,h2){letter-spacing:0;line-height:1.35;font-family:system-ui,sans-serif;overflow-wrap:anywhere}
+html:not([lang=en]) .fw-editorial .ms-hero h1{font-size:clamp(2rem,4.2vw,3.9rem);line-height:1.3;letter-spacing:0}
+html:not([lang=en]) .fw-editorial .ms-hero h1 span{font-style:normal}
+html:not([lang=en]) .fw-editorial .ms-kicker{letter-spacing:0;text-transform:none}
+html:not([lang=en]) .fw-public-links a{white-space:normal;line-height:1.4}
+html:not([lang=en]) .fw-photo-float b{overflow-wrap:anywhere}
+html:not([lang=en]) .fw-search-submit{white-space:normal;max-width:46%;overflow-wrap:anywhere}
+html[dir=rtl] .fw-public-nav,html[dir=rtl] .fw-editorial{direction:rtl}
+@media(max-width:1200px){html:not([lang=en]) .fw-public-links{display:none}html:not([lang=en]) .fw-public-menu{display:grid}}
+@media(max-width:740px){html:not([lang=en]) .fw-editorial .ms-hero h1{font-size:clamp(1.8rem,8vw,3rem)}}

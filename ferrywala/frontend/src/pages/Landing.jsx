@@ -14,17 +14,11 @@ import '../styles/hero-cinematic.css'
 import '../styles/landing-market.css'
 import '../styles/market-editorial.css'
 
-const COPY = {
-  en: { hero1:'Fresh from the cart,', hero2:'close to home.', intro:'Find fresh goods from neighbourhood sellers. Help your local vendor know where to go next.', caption:'An everyday Indian street market · illustration', story1:'A better day for every street.', story2:'Less guessing. More meaningful journeys.', try:'Explore the demand demo', map:'A neighbourhood in motion', customers:'01 / At home', vendors:'02 / On the street', footer:'Made for the streets we call home.', by:'Developed by Manish Yadav' },
-  hi: { hero1:'ताज़ा सामान।', hero2:'बस आपकी गली के पास।', intro:'फ़ेरीवाला आसपास के ग्राहकों और फेरीवालों को जोड़ता है और वेंडरों को बढ़ती माँग वाले इलाके खोजने में मदद करता है।', caption:'भारत का रोज़मर्रा का बाज़ार · चित्रण', story1:'हर गली का बेहतर दिन।', story2:'कम अंदाज़ा। बेहतर रास्ते।', try:'माँग का डेमो देखें', map:'चलता-फिरता मोहल्ला', customers:'01 / घर पर', vendors:'02 / गली में', footer:'अपनी गलियों के लिए बनाया गया।', by:'Developed by Manish Yadav' },
-  ta: { hero1:'புதிய பொருட்கள்.', hero2:'உங்கள் தெருவின் அருகிலேயே.', intro:'ஃபெரிவாலா அருகிலுள்ள வாடிக்கையாளர்களையும் தெரு வியாபாரிகளையும் இணைத்து, தேவை அதிகரிக்கும் பகுதிகளைக் கண்டுபிடிக்க உதவுகிறது.', caption:'இந்தியத் தெருச் சந்தை · விளக்கப்படம்', story1:'ஒவ்வொரு தெருவிற்கும் சிறந்த நாள்.', story2:'குறைந்த ஊகம். சிறந்த பாதைகள்.', try:'தேவை மாதிரியை முயலுங்கள்', map:'இயங்கும் குடியிருப்புப் பகுதி', customers:'01 / வீட்டில்', vendors:'02 / தெருவில்', footer:'நம் தெருக்களுக்காக உருவாக்கப்பட்டது.', by:'Developed by Manish Yadav' },
-}
 const FLOW_ICONS = ['cart','map','nav','store']
 const SIGNAL_ICONS = ['receipt','list','box','clock']
 
 export default function Landing() {
-  const { t, lang } = useI18n()
-  const c = COPY[lang] || COPY.en
+  const { t } = useI18n()
   useTitle('')
   const { user } = useAuth()
   const vendorLink = user?.role === 'VENDOR' ? homeFor(user) : '/register?role=VENDOR'
@@ -37,14 +31,14 @@ export default function Landing() {
       <div className="ms-wrap ms-hero-grid">
         <div className="ms-hero-copy">
           <p className="ms-kicker"><span className="ms-mark"/>{t('land.eyebrow')}</p>
-          <h1>{c.hero1}<span>{c.hero2}</span></h1>
-          <p className="ms-intro">{c.intro}</p>
+          <h1>{t('hero.title1')}<span>{t('hero.title2')}</span></h1>
+          <p className="ms-intro">{t('hero.intro')}</p>
           <HeroSearch/>
           <div className="ms-cta-row">
             <Link className="ms-btn ms-primary" to="/vendors"><Icon name="pin" size={20}/>{t('land.ctaFind')}<Icon name="chevron" size={18}/></Link>
             <Link className="ms-btn ms-secondary" to={user ? homeFor(user) : vendorLink}>{user ? t('land.ctaDashboard') : vendorLabel}</Link>
           </div>
-          <a className="ms-text-link" href="#try">{c.try}<Icon name="chevron" size={17}/></a>
+          <a className="ms-text-link" href="#try">{t('hero.try')}<Icon name="chevron" size={17}/></a>
         </div>
         <MarketPhoto/>
       </div>
@@ -56,8 +50,8 @@ export default function Landing() {
       <a href="#story">{t('land.problem')}</a><a href="#how">{t('land.howEyebrow')}</a><a href="#try">{t('sim.eyebrow')}</a><a href="#people">{t('land.forCust')} / {t('land.forVend')}</a><a href="#faq">{t('land.faq')}</a>
     </div></nav>
     <Reveal as="section" className="ms-wrap ms-story" id="story">
-      <div className="ms-story-title"><p className="ms-kicker"><span>01</span> / {t('land.problem')}</p><h2>{c.story1}</h2></div>
-      <div className="ms-story-text"><h3>{t('land.problemH')}</h3><p>{t('land.problemP')}</p><p className="ms-story-accent">{c.story2}</p></div>
+      <div className="ms-story-title"><p className="ms-kicker"><span>01</span> / {t('land.problem')}</p><h2>{t('hero.story1')}</h2></div>
+      <div className="ms-story-text"><h3>{t('land.problemH')}</h3><p>{t('land.problemP')}</p><p className="ms-story-accent">{t('hero.story2')}</p></div>
     </Reveal>
     <section className="ms-route-band" id="how">
       <div className="ms-wrap ms-route-grid">
@@ -65,7 +59,7 @@ export default function Landing() {
           <p className="ms-kicker"><span>02</span> / {t('land.solution')}</p><h2>{t('land.solutionH')}</h2>
           <ol className="ms-route-list">{how.map((h,i)=><li key={h.n}><span className="ms-route-icon"><Icon name={FLOW_ICONS[i]} size={24}/></span><div><small>0{h.n} / {t('land.flow'+h.n)}</small><h3>{h.title}</h3><p>{h.body}</p></div></li>)}</ol>
         </Reveal>
-        <Reveal className="ms-route-map" i={1}><div className="ms-map-title"><Icon name="map" size={20}/><b>{c.map}</b><span className="ms-map-dot"/></div><LivingScene/></Reveal>
+        <Reveal className="ms-route-map" i={1}><div className="ms-map-title"><Icon name="map" size={20}/><b>{t('hero.map')}</b><span className="ms-map-dot"/></div><LivingScene/></Reveal>
       </div>
     </section>
     <section className="ms-wrap ms-demo-section" id="try">
@@ -73,8 +67,8 @@ export default function Landing() {
       <div className="ms-demo-shell"><DemandSimulator/></div>
     </section>
     <section className="ms-wrap ms-people" id="people">
-      <Reveal as="article" className="ms-person ms-person-home"><div className="ms-person-top"><span>{c.customers}</span><Icon name="store" size={34}/></div><p className="ms-kicker">{t('land.forCust')}</p><h2>{t('land.custH')}</h2><ul>{[1,2,3,4].map(n=><li key={n}><Icon name="check" size={19}/>{t('land.cust'+n)}</li>)}</ul><Link className="ms-btn ms-primary" to="/vendors">{t('land.ctaFindShort')}<Icon name="chevron" size={18}/></Link></Reveal>
-      <Reveal as="article" i={1} className="ms-person ms-person-vendor"><div className="ms-person-top"><span>{c.vendors}</span><Icon name="sun" size={34}/></div><p className="ms-kicker">{t('land.forVend')}</p><h2>{t('land.vendH')}</h2><ul>{[1,2,3,4].map(n=><li key={n}><Icon name="check" size={19}/>{t('land.vend'+n)}</li>)}</ul><Link className="ms-btn ms-gold" to={vendorLink}>{vendorLabel}<Icon name="chevron" size={18}/></Link></Reveal>
+      <Reveal as="article" className="ms-person ms-person-home"><div className="ms-person-top"><span>{t('hero.customers')}</span><Icon name="store" size={34}/></div><p className="ms-kicker">{t('land.forCust')}</p><h2>{t('land.custH')}</h2><ul>{[1,2,3,4].map(n=><li key={n}><Icon name="check" size={19}/>{t('land.cust'+n)}</li>)}</ul><Link className="ms-btn ms-primary" to="/vendors">{t('land.ctaFindShort')}<Icon name="chevron" size={18}/></Link></Reveal>
+      <Reveal as="article" i={1} className="ms-person ms-person-vendor"><div className="ms-person-top"><span>{t('hero.vendors')}</span><Icon name="sun" size={34}/></div><p className="ms-kicker">{t('land.forVend')}</p><h2>{t('land.vendH')}</h2><ul>{[1,2,3,4].map(n=><li key={n}><Icon name="check" size={19}/>{t('land.vend'+n)}</li>)}</ul><Link className="ms-btn ms-gold" to={vendorLink}>{vendorLabel}<Icon name="chevron" size={18}/></Link></Reveal>
     </section>
     <section className="ms-intel-band"><div className="ms-wrap ms-intel-grid">
       <Reveal><p className="ms-kicker"><span>04</span> / {t('land.intel')}</p><h2>{t('land.intelH')}</h2><p className="ms-intel-copy">{t('land.intelP')}</p></Reveal>
@@ -90,7 +84,7 @@ export default function Landing() {
     </section>
     <section className="ms-final"><div className="ms-wrap ms-final-inner"><p className="ms-kicker">FerryWala</p><h2>{t('land.finalH')}</h2><div className="ms-cta-row"><Link className="ms-btn ms-gold" to="/vendors">{t('land.ctaFind')}<Icon name="chevron" size={18}/></Link><Link className="ms-btn ms-outline" to={vendorLink}>{vendorLabel}</Link></div></div></section>
     <footer className="ms-footer"><div className="ms-wrap"><div className="ms-footer-grid">
-      <div><Logo/><p>{c.footer}</p><span className="ms-signature" lang="en">{c.by}</span></div>
+      <div><Logo/><p>{t('hero.footer')}</p><span className="ms-signature" lang="en">Developed by Manish Yadav</span></div>
       <nav aria-label={t('land.explore')}><h3>{t('land.explore')}</h3><Link to="/vendors">{t('land.ctaFindShort')}</Link><Link to={vendorLink}>{vendorLabel}</Link><a href="#faq">{t('land.faq')}</a></nav>
       <nav aria-label={t('land.account')}><h3>{t('land.account')}</h3><Link to={user ? homeFor(user) : '/login'}>{user ? t('land.ctaDashboard') : t('nav.signIn')}</Link>{!user && <Link to="/register">{t('auth.createAccount')}</Link>}<Link to="/privacy">{t('land.privacy')}</Link></nav>
     </div><p className="ms-footer-note">© {new Date().getFullYear()} FerryWala. {t('land.footerNote')}</p></div></footer>
