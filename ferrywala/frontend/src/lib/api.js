@@ -7,37 +7,54 @@ const TIMEOUT_MS = 15000
 const AUTH_TIMEOUT_MS = 30000
 const WARMUP_LIMIT_MS = 240000
 let warming = null
+let probing = null
 let lastReadyAt = 0
 
-// A sleeping free instance may return an HTML loading page or a gateway error.
-// Probe only the public health endpoint; never automatically replay a POST.
-async function checkBackend() {
-  const deadline = Date.now() + WARMUP_LIMIT_MS
-  while (Date.now() < deadline) {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      throw new ApiError('You are offline. Check your internet connection.', { code: 'NETWORK' })
-    }
+function remoteProduction() { return import.meta.env.PROD && !!API_ORIGIN }
+
+// A single public readiness request, shared by the page-entry hint and auth.
+// No credentials, no repeated background pings, and never replay a POST.
+function probeBackend() {
+  if (probing) return probing
+  probing = (async () => {
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), Math.min(12000, Math.max(1, deadline - Date.now())))
+    const timer = setTimeout(() => controller.abort(), 12000)
     try {
       const res = await fetch(API_ORIGIN + '/actuator/health', {
         signal: controller.signal, cache: 'no-store', headers: { Accept: 'application/json' },
       })
       if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         const health = await res.json()
-        if (health.status === 'UP') { lastReadyAt = Date.now(); return }
+        if (health.status === 'UP') { lastReadyAt = Date.now(); return true }
       }
-    } catch { /* a cold service may not respond yet */ }
+      return false
+    } catch { return false }
     finally { clearTimeout(timer) }
-    if (Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 4000))
+  })().finally(() => { probing = null })
+  return probing
+}
+
+// Start the real user's connection while they read the homepage or fill the
+// form. One attempt only: do not keep an idle free service awake artificially.
+export function prewarmBackend() {
+  if (!remoteProduction() || warming || Date.now() - lastReadyAt < 30000 || navigator.onLine === false) return
+  void probeBackend()
+}
+
+async function checkBackend() {
+  const deadline = Date.now() + WARMUP_LIMIT_MS
+  while (Date.now() < deadline) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new ApiError('You are offline. Check your internet connection.', { code: 'NETWORK' })
+    }
+    if (await probeBackend()) return
+    if (Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, Math.min(4000, deadline - Date.now())))
   }
   throw new ApiError('FerryWala is still starting or temporarily unavailable. Please try again.', { code: 'SERVER_STARTING' })
 }
 
-// Only use the readiness gate for the remote production backend. Local
-// development and same-origin proxies keep their existing request behavior.
 export function warmBackend() {
-  if (!import.meta.env.PROD || !API_ORIGIN || Date.now() - lastReadyAt < 30000) return Promise.resolve()
+  if (!remoteProduction() || Date.now() - lastReadyAt < 30000) return Promise.resolve()
   if (!warming) warming = checkBackend().finally(() => { warming = null })
   return warming
 }

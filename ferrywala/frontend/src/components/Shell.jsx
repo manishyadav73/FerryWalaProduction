@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../context/Auth'
 import { useCart } from '../context/Cart'
 import { useToast } from '../context/Toast'
-import { api } from '../lib/api'
+import { api, prewarmBackend } from '../lib/api'
 import { useState } from 'react'
 import Icon from './Icon'
 import Logo from './Logo'
@@ -60,6 +60,10 @@ export default function Shell() {
   const isLanding = pathname === '/'
   const main = useRef(null)
   const first = useRef(true)
+  // Start connecting on a real visitor's homepage entry, before form submission.
+  useEffect(() => {
+    if (isLanding) prewarmBackend()
+  }, [isLanding])
 
   // On navigation: back to the top and focus the page for keyboard and screen-reader users.
   // Hash links (#faq) are left alone.

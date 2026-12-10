@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import { homeFor } from '../components/ProtectedRoute'
@@ -6,6 +6,7 @@ import { useAuth } from '../context/Auth'
 import { CATEGORIES } from '../lib/categories'
 import { useI18n } from '../i18n'
 import { useTitle } from '../lib/useTitle'
+import { warmBackend } from '../lib/api'
 
 function strength(pw) {
   let s = 0
@@ -16,7 +17,7 @@ function strength(pw) {
 }
 
 export default function Register() {
-  const { t, errMsg } = useI18n()
+  const { t, errMsg, lang } = useI18n()
   useTitle(t('auth.createAccount'))
   const { user, register } = useAuth()
   const nav = useNavigate()
@@ -28,6 +29,14 @@ export default function Register() {
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(null)
+  const [starting, setStarting] = useState(true)
+  useEffect(() => {
+    let active = true
+    warmBackend().catch(() => {}).finally(() => { if (active) setStarting(false) })
+    return () => { active = false }
+  }, [])
+  const connectionText = ({ en: 'Connecting to FerryWala while you fill in your details.', hi: 'आपकी जानकारी भरते समय फ़ेरीवाला से जुड़ रहे हैं।', ta: 'நீங்கள் விவரங்களை நிரப்பும்போது ஃபெரிவாலாவுடன் இணைக்கிறது.' })[lang]
+  const waitingText = ({ en: 'The server is starting. Please keep this page open.', hi: 'सर्वर चालू हो रहा है। कृपया यह पेज खुला रखें।', ta: 'சேவையகம் தொடங்குகிறது. இந்தப் பக்கத்தைத் திறந்து வையுங்கள்.' })[lang]
 
   if (user && !done) return <Navigate to={homeFor(user)} replace />
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
@@ -91,6 +100,7 @@ export default function Register() {
           <p className="muted">{t('auth.underMinute')}</p>
         </div>
 
+        {starting && <p className="muted small" role="status"><Icon name="clock" size={18}/> {busy ? waitingText : connectionText}</p>}
         <div className="role-toggle" role="radiogroup" aria-label={t('auth.iAm')}>
           <button type="button" role="radio" aria-checked={!vendor} className={!vendor ? 'on' : ''} onClick={() => setRole('CUSTOMER')}>
             <Icon name="user" /> <b>{t('auth.customer')}</b><span>{t('auth.customerSub')}</span>
