@@ -1,6 +1,9 @@
 package backend.controller;
 
 import backend.dto.AuthDtos.AuthResponse;
+import backend.dto.AuthDtos.ProfileRequest;
+import backend.dto.AuthDtos.ChangePasswordRequest;
+import org.springframework.web.bind.annotation.PutMapping;
 import backend.dto.AuthDtos.ForgotPasswordRequest;
 import backend.dto.AuthDtos.LoginRequest;
 import backend.dto.AuthDtos.MessageResponse;
@@ -52,6 +55,16 @@ public class AuthController {
     @GetMapping("/me")
     public UserDto me() {
         return auth.me(CurrentUser.require().getUserId());
+    }
+
+    @PutMapping("/me")
+    public UserDto updateProfile(@Valid @RequestBody ProfileRequest req) {
+        return auth.updateProfile(CurrentUser.require().getUserId(), req);
+    }
+
+    @PostMapping("/change-password")
+    public MessageResponse changePassword(@Valid @RequestBody ChangePasswordRequest req) {
+        return auth.changePassword(CurrentUser.require().getUserId(), req);
     }
 
     @GetMapping("/verify-email")

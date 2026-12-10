@@ -171,6 +171,7 @@ export default function Shop() {
       <ImageUploader vendor={v} onChange={me.setData} />
       <Details vendor={v} onChange={me.setData} />
       <Place vendor={v} onChange={me.setData} />
+      <Link className="btn btn-primary btn-block" to="/account"><Icon name="user" size={20}/> {t('settings.title')}</Link>
       <div className="card stack-sm">
         <div className="muted small">{t('shop.signedInAs', { email: user.email })}</div>
         <button type="button" className="btn btn-ghost btn-block" onClick={() => { logout(); nav('/') }}><Icon name="logout" size={20} /> {t('common.signOut')}</button>

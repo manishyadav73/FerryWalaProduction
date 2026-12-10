@@ -68,7 +68,7 @@ export default function WelcomeJourney({ role, vendor, pending, onGoOnline, busy
   function voice() {
     if (speaking) { stopSpeaking(); setSpeaking(false); return }
     setNotice(false); setSpeaking(true)
-    if (!speak(c[isVendor ? 13 : 18], speechLang, { onEnd: () => setSpeaking(false) })) { setSpeaking(false); setNotice(true) }
+    if (!speak(c[isVendor ? 13 : 18], (copy[lang] ? speechLang : 'en-GB'), { onEnd: () => setSpeaking(false), onError: () => setNotice(true) })) { setSpeaking(false); setNotice(true) }
   }
   if (!open) return <button className="fw-welcome-restore" type="button" onClick={() => setOpen(true)}><Icon name="sparkle"/> {c[12]}</button>
   return <section className="fw-welcome" aria-label={c[0]}>

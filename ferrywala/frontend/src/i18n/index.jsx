@@ -4,15 +4,24 @@ import hi from './hi'
 import ta from './ta'
 import { PRODUCT_NAMES } from './products'
 
-const DICTS = { en, hi, ta }
+import { regionalLanguages, regionalDicts, plannedLanguages } from './regional'
+const settingsKeys=['title','personal','save','password','current','new','confirm','mismatch','saved','passwordSaved','emailLocked']
+const settingsRows={
+ en:['Settings','Personal information','Save changes','Change password','Current password','New password','Confirm new password','Passwords do not match.','Profile saved.','Password updated.','Email is protected. Changing it requires a separate verification flow.'],
+ hi:['सेटिंग्स','व्यक्तिगत जानकारी','बदलाव सहेजें','पासवर्ड बदलें','पुराना पासवर्ड','नया पासवर्ड','नया पासवर्ड दोबारा लिखें','पासवर्ड एक जैसे नहीं हैं।','जानकारी सहेज ली गई।','पासवर्ड बदल गया।','ईमेल बदलने के लिए अलग सत्यापन ज़रूरी है।'],
+ ta:['அமைப்புகள்','தனிப்பட்ட தகவல்கள்','மாற்றங்களைச் சேமிக்கவும்','கடவுச்சொல்லை மாற்றவும்','தற்போதைய கடவுச்சொல்','புதிய கடவுச்சொல்','புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்','கடவுச்சொற்கள் பொருந்தவில்லை.','தகவல் சேமிக்கப்பட்டது.','கடவுச்சொல் மாற்றப்பட்டது.','மின்னஞ்சலை மாற்ற தனி சரிபார்ப்பு தேவை.']
+}
+const settings=code=>Object.fromEntries(settingsKeys.map((k,i)=>['settings.'+k,settingsRows[code][i]]))
+const DICTS = { en:{...en,...settings('en')}, hi:{...hi,...settings('hi')}, ta:{...ta,...settings('ta')}, ...regionalDicts }
 const KEY = 'fw_lang'
 
 /** Add a language: create i18n/<code>.js with the same keys, import it above, and list it here. */
 // eslint-disable-next-line react-refresh/only-export-components
 export const LANGUAGES = [
-  { code: 'en', label: 'English', native: 'English', speech: 'en-IN' },
-  { code: 'hi', label: 'Hindi', native: 'हिन्दी', speech: 'hi-IN' },
-  { code: 'ta', label: 'Tamil', native: 'தமிழ்', speech: 'ta-IN' },
+  { code: 'en', label: 'English', native: 'English', speech: 'en-GB', preview: 'Choose English' },
+  { code: 'hi', label: 'Hindi', native: 'हिन्दी', speech: 'hi-IN', preview: 'हिन्दी चुनें' },
+  { code: 'ta', label: 'Tamil', native: 'தமிழ்', speech: 'ta-IN', preview: 'தமிழைத் தேர்ந்தெடுங்கள்' },
+  ...regionalLanguages,
 ]
 
 const I18nContext = createContext(null)
@@ -26,7 +35,7 @@ function stored() {
 
 function guess() {
   const n = (typeof navigator !== 'undefined' && navigator.language) || 'en'
-  const c = n.slice(0, 2).toLowerCase()
+  const c = n.split('-')[0].toLowerCase()
   return DICTS[c] ? c : 'en'
 }
 
@@ -60,7 +69,7 @@ export function LanguageProvider({ children }) {
     const hour = (h) => {
       const x = ((Math.round(h) % 24) + 24) % 24
       const h12 = x % 12 === 0 ? 12 : x % 12
-      if (lang === 'en') return `${h12} ${x < 12 ? 'AM' : 'PM'}`
+      if (lang === 'en' || !DICTS[lang]['time.hour']) return `${h12} ${x < 12 ? 'AM' : 'PM'}`
       return fill(t0(lang, 'time.hour'), { part: hourWord(lang, x), n: h12 })
     }
     return {
@@ -68,6 +77,7 @@ export function LanguageProvider({ children }) {
       chosen: saved !== null,
       setLang,
       languages: LANGUAGES,
+      plannedLanguages,
       speechLang: LANGUAGES.find((l) => l.code === lang).speech,
       t,
       has: (key) => key in DICTS[lang] || key in en,

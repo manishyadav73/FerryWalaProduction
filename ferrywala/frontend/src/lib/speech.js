@@ -7,32 +7,49 @@ export const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in wi
 const Recognition = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null
 export const canListen = !!Recognition
 
+let speechRequest = 0
+const canonical = s => String(s||'').replaceAll('_','-').toLowerCase()
 function pickVoice(lang) {
-  const voices = window.speechSynthesis.getVoices()
-  const base = lang.slice(0, 2)
-  return voices.find((v) => v.lang === lang) || voices.find((v) => v.lang.startsWith(base)) || null
+  const voices=window.speechSynthesis.getVoices()
+  const target=canonical(lang)
+  const base=target.split('-')[0]
+  // Never speak Tamil text using an unrelated language. UK English gets
+  // an exact match first, then another English voice only if necessary.
+  return voices.find(v=>canonical(v.lang)===target) || voices.find(v=>canonical(v.lang).split('-')[0]===base) || null
 }
 
-/** Returns false when this device has no voice for the language (so the UI can say so). */
-export function speak(text, lang, { onEnd } = {}) {
+// Voice lists are often empty until the first voiceschanged event.
+export function speak(text, lang, { onEnd, onError } = {}) {
   if (!canSpeak || !text) return false
-  window.speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = lang
-  const v = pickVoice(lang)
-  if (v) u.voice = v
-  else if (window.speechSynthesis.getVoices().length > 0 && lang !== 'en-IN') {
-    onEnd?.()
-    return false
+  stopSpeaking()
+  const request=++speechRequest
+  const synth=window.speechSynthesis
+  let timer
+  const finish=()=>{if(request===speechRequest)onEnd?.()}
+  const fail=()=>{if(request===speechRequest){onError?.('voice-unavailable');onEnd?.()}}
+  function cleanup(){clearTimeout(timer);synth.removeEventListener('voiceschanged',ready)}
+  function start() {
+    cleanup()
+    if(request!==speechRequest)return
+    const voice=pickVoice(lang)
+    if(!voice){fail();return}
+    const u=new SpeechSynthesisUtterance(text)
+    u.lang=lang
+    u.voice=voice
+    u.rate=.92
+    u.onend=finish
+    u.onerror=()=>fail()
+    synth.speak(u)
+    if(synth.paused)synth.resume()
   }
-  u.rate = 0.92
-  u.onend = () => onEnd?.()
-  u.onerror = () => onEnd?.()
-  window.speechSynthesis.speak(u)
+  function ready(){if(synth.getVoices().length)start()}
+  if(synth.getVoices().length){if(!pickVoice(lang))return false;start()}
+  else {synth.addEventListener('voiceschanged',ready);timer=setTimeout(start,1800)}
   return true
 }
 
 export function stopSpeaking() {
+  speechRequest++
   if (canSpeak) window.speechSynthesis.cancel()
 }
 

@@ -71,6 +71,7 @@ export function AuthProvider({ children }) {
     register: async (body) => finishAuth(await api.register(body)),
     logout: signOut,
     refresh: async () => setUser(await api.me()),
+    updateProfile: async (body) => { const updated = await api.updateProfile(body); setUser(updated); return updated },
   }), [user, ready, languageReady, confirmLanguage, finishAuth, signOut])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

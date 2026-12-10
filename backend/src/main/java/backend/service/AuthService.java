@@ -1,6 +1,8 @@
 package backend.service;
 
 import backend.dto.AuthDtos.AuthResponse;
+import backend.dto.AuthDtos.ProfileRequest;
+import backend.dto.AuthDtos.ChangePasswordRequest;
 import backend.dto.AuthDtos.LoginRequest;
 import backend.dto.AuthDtos.MessageResponse;
 import backend.dto.AuthDtos.RegisterRequest;
@@ -169,6 +171,42 @@ public class AuthService {
     public UserDto me(Long userId) {
         User user = users.findById(userId).orElseThrow(() -> ApiException.unauthorized("Please sign in again."));
         return toDto(user);
+    }
+
+    @Transactional
+    public UserDto updateProfile(Long userId, ProfileRequest req) {
+        User user = users.findById(userId).orElseThrow(() -> ApiException.unauthorized("Please sign in again."));
+        String name = collapse(req.name());
+        String username = req.username().trim().toLowerCase(Locale.ROOT);
+        if (name == null || name.length() < 2) throw ApiException.badRequest("VALIDATION_ERROR", "Enter your name.");
+        if (RESERVED_USERNAMES.contains(username) || (!username.equals(user.getUsername()) && users.existsByUsername(username))) {
+            throw ApiException.conflict("USERNAME_TAKEN", "Username already taken.");
+        }
+        user.setName(name);
+        user.setUsername(username);
+        try { users.saveAndFlush(user); }
+        catch (DataIntegrityViolationException e) { throw ApiException.conflict("USERNAME_TAKEN", "Username already taken."); }
+        return toDto(user);
+    }
+
+    @Transactional
+    public MessageResponse changePassword(Long userId, ChangePasswordRequest req) {
+        User user = users.findById(userId).orElseThrow(() -> ApiException.unauthorized("Please sign in again."));
+        if (req.currentPassword().getBytes(StandardCharsets.UTF_8).length > 72 ||
+                !encoder.matches(req.currentPassword(), user.getPasswordHash())) {
+            throw ApiException.badRequest("CURRENT_PASSWORD_INCORRECT", "Current password is incorrect.");
+        }
+        if (req.newPassword().getBytes(StandardCharsets.UTF_8).length > 72 ||
+                !HAS_LETTER_AND_DIGIT.matcher(req.newPassword()).matches()) {
+            throw ApiException.badRequest("VALIDATION_ERROR", "Use 8-72 bytes with at least one letter and one number.");
+        }
+        if (req.newPassword().equals(req.currentPassword())) {
+            throw ApiException.badRequest("SAME_PASSWORD", "Choose a different password.");
+        }
+        user.setPasswordHash(encoder.encode(req.newPassword()));
+        user.setPasswordResetToken(null);
+        user.setPasswordResetExpiresAt(null);
+        return new MessageResponse("Password updated. Sign in with your new password.");
     }
 
     @Transactional

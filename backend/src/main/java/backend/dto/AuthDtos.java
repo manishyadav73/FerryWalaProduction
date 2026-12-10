@@ -67,6 +67,16 @@ public final class AuthDtos {
     ) {
     }
 
+    public record ProfileRequest(
+            @NotBlank @Size(min = 2, max = 60) String name,
+            @NotBlank @Size(min = 3, max = 24) @Pattern(regexp = "^[A-Za-z0-9_.]+$") String username
+    ) {}
+
+    public record ChangePasswordRequest(
+            @NotBlank @Size(max = 72) String currentPassword,
+            @NotBlank @Size(min = 8, max = 72) String newPassword
+    ) {}
+
     public record UserDto(
             Long id,
             String name,

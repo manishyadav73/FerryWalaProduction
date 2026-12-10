@@ -24,11 +24,11 @@ export default function LanguageSwitcher() {
         <Icon name="globe" size={18} /> <span>{current.native}</span>
       </button>
       {open && (
-        <ul className="sheet-pop lang-pop" role="listbox" aria-label={t('lang.change')}>
+        <ul style={{maxHeight:"min(65vh, 440px)",overflowY:"auto"}} className="sheet-pop lang-pop" role="listbox" aria-label={t('lang.change')}>
           {languages.map((l) => (
             <li key={l.code}>
               <button type="button" role="option" aria-selected={l.code === lang} className={l.code === lang ? 'on' : ''} onClick={() => { setLang(l.code); setOpen(false) }}>
-                <b>{l.native}</b>{l.code !== 'en' && <small>{l.label}</small>}
+                <b>{l.native}</b>{l.code !== 'en' && <small>{l.label}{l.partial ? ' · Preview' : ''}</small>}
                 {l.code === lang && <Icon name="check" size={16} stroke={2.4} />}
               </button>
             </li>
