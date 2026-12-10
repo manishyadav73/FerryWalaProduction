@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon'
+import WaitGames from '../components/WaitGames'
+import { gameCopy } from '../i18n/gameCopy'
 import { homeFor } from '../components/ProtectedRoute'
 import { useAuth } from '../context/Auth'
 import { CATEGORIES } from '../lib/categories'
@@ -93,7 +95,7 @@ export default function Register() {
 
   const s = strength(f.password)
   return (
-    <div className="auth">
+    <div className="auth fw-auth-play">
       <form className="card auth-card stack" onSubmit={submit} noValidate>
         <div>
           <h1>{t('auth.createTitle')}</h1>
@@ -152,8 +154,10 @@ export default function Register() {
         )}
 
         <button className="btn btn-primary btn-block btn-lg" disabled={busy} aria-busy={busy}>{busy ? t('auth.creating') : t('auth.createAccount')}</button>
+        {(starting || busy) && <a className="wg-jump" href="#fw-wait-games">🎮 {(gameCopy[lang] || gameCopy.en).wait}</a>}
         <p className="center muted">{t('auth.haveAccount')} <Link to="/login">{t('auth.signIn')}</Link></p>
       </form>
+      <WaitGames waiting={starting || busy} />
     </div>
   )
 }

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
+import WaitGames from '../components/WaitGames'
+import { gameCopy } from '../i18n/gameCopy'
 import { homeFor } from '../components/ProtectedRoute'
 import { useAuth } from '../context/Auth'
 import { useToast } from '../context/Toast'
@@ -66,7 +68,7 @@ export default function Login() {
   }
 
   return (
-    <div className="auth">
+    <div className="auth fw-auth-play">
       <form className="card auth-card stack" onSubmit={submit} noValidate>
         <div>
           <h1>{t('auth.welcomeBack')}</h1>
@@ -89,8 +91,10 @@ export default function Login() {
         {resendMessage && <p className="small" role="status">{resendMessage}</p>}
         <p className="small"><Link to="/forgot-password">{t('auth.forgot')}</Link></p>
         <button className="btn btn-primary btn-block btn-lg" disabled={busy || !identifier || !password} aria-busy={busy}>{busy ? t('auth.signingIn') : t('auth.signIn')}</button>
+        {(starting || busy) && <a className="wg-jump" href="#fw-wait-games">🎮 {(gameCopy[lang] || gameCopy.en).wait}</a>}
         <p className="center muted">{t('auth.newHere')} <Link to="/register">{t('auth.createAccount')}</Link> {t('auth.or')} <Link to="/register?role=VENDOR">{t('auth.joinAsVendor')}</Link></p>
       </form>
+      <WaitGames waiting={starting || busy} />
     </div>
   )
 }

@@ -1,0 +1,26 @@
+.auth.fw-auth-play{display:grid;grid-template-columns:minmax(0,480px) minmax(0,400px);align-items:start;justify-content:center;gap:clamp(16px,3vw,36px);width:100%;max-width:960px;margin-inline:auto}
+.auth.fw-auth-play>.auth-card{width:100%;max-width:100%;min-width:0}
+.wg-panel{min-width:0;box-sizing:border-box;padding:clamp(16px,3vw,25px);border:1px solid #d8c9ae;border-radius:24px;background:#f9f4e8;color:#234532;box-shadow:0 12px 35px #34472b12;scroll-margin-top:85px}
+.wg-panel *{box-sizing:border-box;min-width:0}
+.wg-kicker{font-size:.67rem;letter-spacing:.17em;font-weight:800;color:#8d653c}
+.wg-panel h2{font-size:clamp(1.15rem,2.4vw,1.65rem);line-height:1.35;margin:8px 0;overflow-wrap:anywhere}
+.wg-note{font-size:.78rem;color:#625e50;margin:0 0 14px}
+.wg-panel button{font:inherit;cursor:pointer;color:#234532;min-height:44px;background:#fffdf6;border:1px solid #d8c9ae;border-radius:12px;padding:8px 12px;white-space:normal;overflow-wrap:anywhere;transition:background .15s,border-color .15s,transform .15s}
+.wg-panel button:focus-visible{outline:3px solid #436b95;outline-offset:2px}
+.wg-panel button:active:not(:disabled){transform:scale(.97)}
+.wg-panel button[aria-pressed=true]{background:#dcebd5;border:2px solid #47744d}
+.wg-panel button:disabled{cursor:default;opacity:.55}
+.wg-choices{display:grid;gap:10px}.wg-choices button{display:flex;align-items:center;gap:13px;text-align:start;min-height:70px}.wg-choices span{font-size:1.9rem}.wg-choices strong{flex:1}.wg-choices b{font-size:1.35rem;color:#926a3e}
+.wg-game-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.wg-play{display:grid;gap:12px;font-size:.88rem}.wg-play p{margin:0}.wg-cart{width:100%;display:block}
+.wg-options{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.wg-options button{min-width:44px}.wg-options .wg-swatch{color:white;font-weight:900;text-shadow:0 1px 3px #0008}
+.wg-stats{display:flex;flex-wrap:wrap;gap:6px}.wg-stats span{flex:1;background:#e8eadd;border-radius:10px;padding:8px;font-size:.72rem;display:grid;gap:4px}.wg-stats b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.wg-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px;border-radius:12px;background:#d7d2bc}.wg-board button{padding:0;min-height:44px;aspect-ratio:1;border-radius:7px;font-size:1.25rem;background:#fffdf5}.wg-board button:disabled{opacity:1}.wg-board .wg-block{background:#d0ddbf;border-color:#b2c5a1}.wg-board .wg-house{background:#f9ddb3}.wg-board .wg-current,.wg-board .wg-served{background:#c3deb3;border-color:#699d60}.wg-board button:not(:disabled){border:2px solid #557953}
+.wg-markets{display:grid;gap:6px}.wg-markets button{display:grid;gap:4px;text-align:start}.wg-markets small{color:#565b4c}.wg-result{padding:12px;border-radius:12px;background:#e4eedc;text-align:center;font-weight:700}
+.wg-panel .wg-action{background:#28543d;color:#fff;border-color:#28543d;font-weight:700}.wg-panel .wg-reset{font-size:.78rem}
+.wg-credit{text-align:center;border-top:1px solid #d8c9ae;margin-top:18px;padding-top:14px;display:grid;gap:3px}.wg-credit small{color:#86623d;font-size:.72rem}.wg-credit strong{font:italic 700 1.55rem Georgia,serif;color:#153b2a}.wg-credit span{font-size:.72rem;color:#605745}
+.fw-auth-play .wg-jump{display:none}
+@media(max-width:800px){.auth.fw-auth-play{grid-template-columns:minmax(0,1fr);max-width:500px;gap:14px}.fw-auth-play .wg-jump{display:block;text-align:center;margin:2px 0;color:inherit;text-decoration:underline;font-size:.85rem}.wg-panel{border-radius:18px}.wg-board button{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.wg-panel button{transition:none}.wg-panel button:active{transform:none}}
+
+.wg-arena{display:block;width:100%;aspect-ratio:6/5;border-radius:14px;touch-action:none;user-select:none;cursor:crosshair;background:#203e31;border:2px solid #b4c49e}.wg-arena:focus-visible{outline:3px solid #436b95;outline-offset:3px}.wg-crush-preview{display:flex;justify-content:space-around;align-items:center;min-height:120px;position:relative;border-radius:14px;background:linear-gradient(150deg,#254a36,#162d23);overflow:hidden;font-size:2rem}.wg-crush-preview span:nth-child(2n){transform:translateY(-14px)}.wg-crush-preview span:nth-child(2n+1){transform:translateY(14px)}.wg-crush-preview .wg-crush-blade{position:absolute;font-size:2.6rem;top:42%;left:42%;filter:drop-shadow(0 0 9px #f9dd85)}
