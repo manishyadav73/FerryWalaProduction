@@ -9,6 +9,8 @@ import Icon from './Icon'
 import Logo from './Logo'
 import Notifications from './Notifications'
 import LanguageSwitcher from './LanguageSwitcher'
+import PublicNav from './PublicNav'
+import '../styles/market-editorial.css'
 import LanguagePicker from './LanguagePicker'
 import AssistantLauncher from './AssistantLauncher'
 import OfflineBanner from './OfflineBanner'
@@ -77,7 +79,7 @@ export default function Shell() {
 
   return (
     <div className="shell">
-      <header className="topbar">
+      {isLanding ? <PublicNav user={user}/> : <header className="topbar">
         <Link to="/" className="brand" aria-label={t('nav.home')}><Logo /></Link>
         <nav className="topnav" aria-label={t('nav.main')}>
           {tabs.map((t) => (
@@ -91,7 +93,7 @@ export default function Shell() {
           <Notifications />
           {!user && <Link className="btn btn-primary btn-sm hide-sm" to="/register?role=VENDOR">{t('nav.joinVendor')}</Link>}
         </div>
-      </header>
+      </header>}
       <NavProgress />
       <OfflineBanner />
       <VerifyBanner />

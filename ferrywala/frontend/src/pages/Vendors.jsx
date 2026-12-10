@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import LazyMap from '../components/LazyMap'
@@ -67,7 +67,7 @@ function NeedForm({ location }) {
 }
 
 export default function Vendors() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   useTitle(t('vendors.title'))
   const { user } = useAuth()
   const { location, setLocation } = useLocation2()
@@ -79,7 +79,12 @@ export default function Vendors() {
   const [view, setView] = useState('list')
   const [changing, setChanging] = useState(false)
 
-  const query = q.trim()
+  const [query,setQuery] = useState(q.trim())
+  const [sort,setSort] = useState('nearest')
+  const [limit,setLimit] = useState(9)
+  const labels=({en:['vendors found','Nearest','Top rated','Open first','Show more vendors','Updating results','Clear filters'],hi:['विक्रेता मिले','सबसे पास','अधिक रेटिंग','खुले पहले','और विक्रेता देखें','नतीजे अपडेट हो रहे हैं','फ़िल्टर हटाएँ'],ta:['விற்பவர்கள் கிடைத்தனர்','அருகில்','அதிக மதிப்பீடு','திறந்திருப்பவர்கள் முதலில்','மேலும் விற்பவர்களைக் காண்க','முடிவுகள் புதுப்பிக்கப்படுகின்றன','வடிகட்டிகளை நீக்கு']})[lang]||['vendors found','Nearest','Top rated','Open first','Show more vendors','Updating results','Clear filters']
+  useEffect(()=>{const timer=setTimeout(()=>setQuery(q.trim()),200);return ()=>clearTimeout(timer)},[q])
+  useEffect(()=>{setLimit(9)},[query,category,radius,onlineOnly,sort,location?.lat,location?.lng])
   const { loading, error, data, reload, setData } = useAsync(
     (signal) => (location
       ? api.nearby({ lat: location.lat, lng: location.lng, radiusKm: radius, category, onlineOnly, q: query.length >= 2 ? query : '' }, signal)
@@ -92,6 +97,11 @@ export default function Vendors() {
     setData((list) => (list ? list.map((v) => (v.id === ev.vendorId ? { ...v, online: ev.online } : v)) : list))
   })
 
+  const sorted=useMemo(()=>{
+    const rows=[...(data||[])]
+    const distance=(a,b)=>(a.distanceKm??Infinity)-(b.distanceKm??Infinity)
+    return rows.sort((a,b)=>sort==='rating'?((b.rating??0)-(a.rating??0)||distance(a,b)):sort==='open'?(Number(b.online)-Number(a.online)||distance(a,b)):distance(a,b))
+  },[data,sort])
   const markers = useMemo(() => {
     const m = (data ?? []).map((v) => ({
       id: `v${v.id}`, lat: v.latitude, lng: v.longitude, kind: 'vendor', online: v.online, label: v.shopName.slice(0, 1).toUpperCase(),
@@ -137,7 +147,7 @@ export default function Vendors() {
       <div className="filters stack-sm fw-market-filters">
         <div className="search-row">
           <label className="sr-only" htmlFor="vq">{t('vendors.searchLabel')}</label>
-          <input id="vq" className="input" type="search" placeholder={t('vendors.searchPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <input id="vq" className="input" type="search" placeholder={t('vendors.searchPlaceholder')} value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} />
         </div>
         <div className="chips scroll-x" role="group" aria-label={t('vendors.category')}>
           <button type="button" className={`chip-btn ${category === '' ? 'on' : ''}`} aria-pressed={category === ''} onClick={() => setCategory('')}>{t('common.all')}</button>
@@ -155,6 +165,7 @@ export default function Vendors() {
         </div>
       </div>
 
+      <div className="fw-browse-count"><span role="status">{loading?labels[5]:error?'':sorted.length+' '+labels[0]}</span><label className="inline-field"><select className="input input-sm" aria-label={t('vendors.title')+' · '+labels[1]} value={sort} onChange={e=>setSort(e.target.value)}><option value="nearest">{labels[1]}</option><option value="rating">{labels[2]}</option><option value="open">{labels[3]}</option></select></label></div>
       {loading && !data && <ListSkeleton />}
       {error && <ErrorState error={error} onRetry={reload} />}
 
@@ -166,9 +177,10 @@ export default function Vendors() {
         data.length === 0 ? (
           <EmptyState icon="store" title={t('vendors.none')}>
             {onlineOnly || category || query ? t('vendors.noneFilter') : t('vendors.noneHere')}
+            <button type="button" className="btn btn-ghost" onClick={()=>{setQ('');setCategory('');setOnlineOnly(false);setRadius(5)}}>{labels[6]}</button>
           </EmptyState>
         ) : (
-          <div className="vendor-grid stagger">{data.map((v) => <VendorCard key={v.id} v={v} />)}</div>
+          <><div className="vendor-grid stagger">{sorted.slice(0,limit).map((v) => <VendorCard key={v.id} v={v} />)}</div>{sorted.length>limit&&<button type="button" className="btn btn-ghost fw-browse-more" onClick={()=>setLimit(n=>n+9)}>{labels[4]} <Icon name="chevron" size={18}/></button>}</>
         )
       )}
 

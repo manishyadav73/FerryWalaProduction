@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import Logo from '../components/Logo'
 import { useAuth } from '../context/Auth'
 import Icon from '../components/Icon'
-import MarketStreet from '../components/MarketStreet'
+import MarketPhoto from '../components/MarketPhoto'
 import LivingScene from '../components/LivingScene'
 import HeroSearch from '../components/HeroSearch'
 import Reveal from '../components/Reveal'
@@ -12,9 +12,10 @@ import { useI18n } from '../i18n'
 import { useTitle } from '../lib/useTitle'
 import '../styles/hero-cinematic.css'
 import '../styles/landing-market.css'
+import '../styles/market-editorial.css'
 
 const COPY = {
-  en: { hero1:'Good food.', hero2:'Right around the corner.', intro:'FerryWala connects neighbourhood customers with street vendors and helps vendors find where demand is growing.', caption:'An everyday Indian street market · illustration', story1:'A better day for every street.', story2:'Less guessing. More meaningful journeys.', try:'Explore the demand demo', map:'A neighbourhood in motion', customers:'01 / At home', vendors:'02 / On the street', footer:'Made for the streets we call home.', by:'Developed by Manish Yadav' },
+  en: { hero1:'Fresh from the cart,', hero2:'close to home.', intro:'Find fresh goods from neighbourhood sellers. Help your local vendor know where to go next.', caption:'An everyday Indian street market · illustration', story1:'A better day for every street.', story2:'Less guessing. More meaningful journeys.', try:'Explore the demand demo', map:'A neighbourhood in motion', customers:'01 / At home', vendors:'02 / On the street', footer:'Made for the streets we call home.', by:'Developed by Manish Yadav' },
   hi: { hero1:'ताज़ा सामान।', hero2:'बस आपकी गली के पास।', intro:'फ़ेरीवाला आसपास के ग्राहकों और फेरीवालों को जोड़ता है और वेंडरों को बढ़ती माँग वाले इलाके खोजने में मदद करता है।', caption:'भारत का रोज़मर्रा का बाज़ार · चित्रण', story1:'हर गली का बेहतर दिन।', story2:'कम अंदाज़ा। बेहतर रास्ते।', try:'माँग का डेमो देखें', map:'चलता-फिरता मोहल्ला', customers:'01 / घर पर', vendors:'02 / गली में', footer:'अपनी गलियों के लिए बनाया गया।', by:'Developed by Manish Yadav' },
   ta: { hero1:'புதிய பொருட்கள்.', hero2:'உங்கள் தெருவின் அருகிலேயே.', intro:'ஃபெரிவாலா அருகிலுள்ள வாடிக்கையாளர்களையும் தெரு வியாபாரிகளையும் இணைத்து, தேவை அதிகரிக்கும் பகுதிகளைக் கண்டுபிடிக்க உதவுகிறது.', caption:'இந்தியத் தெருச் சந்தை · விளக்கப்படம்', story1:'ஒவ்வொரு தெருவிற்கும் சிறந்த நாள்.', story2:'குறைந்த ஊகம். சிறந்த பாதைகள்.', try:'தேவை மாதிரியை முயலுங்கள்', map:'இயங்கும் குடியிருப்புப் பகுதி', customers:'01 / வீட்டில்', vendors:'02 / தெருவில்', footer:'நம் தெருக்களுக்காக உருவாக்கப்பட்டது.', by:'Developed by Manish Yadav' },
 }
@@ -31,7 +32,7 @@ export default function Landing() {
   const how = [1,2,3,4].map(n => ({n, title:t('land.how'+n+'t'), body:t('land.how'+n+'d')}))
   const faqs = [1,2,3,4,5,6].map(n => ({q:t('land.faq'+n+'q'),a:t('land.faq'+n+'a')}))
 
-  return <div className="landing ms-home">
+  return <div className="landing ms-home fw-editorial">
     <section className="ms-hero">
       <div className="ms-wrap ms-hero-grid">
         <div className="ms-hero-copy">
@@ -45,10 +46,7 @@ export default function Landing() {
           </div>
           <a className="ms-text-link" href="#try">{c.try}<Icon name="chevron" size={17}/></a>
         </div>
-        <figure className="ms-hero-figure">
-          <div className="ms-art-frame"><MarketStreet/><div className="ms-art-stamp" aria-hidden="true"><span>FERRY</span><span>WALA</span><Icon name="leaf" size={22}/></div></div>
-          <figcaption><span>{c.caption}</span><span>FERRY WALA / 01</span></figcaption>
-        </figure>
+        <MarketPhoto/>
       </div>
       <div className="ms-wrap ms-trustline">
         {['land.pt1','land.pt2','land.pt3'].map((k,i)=><div key={k}><Icon name={['check','receipt','user'][i]} size={21}/><span>{t(k)}</span></div>)}
@@ -90,7 +88,7 @@ export default function Landing() {
       <Reveal><p className="ms-kicker"><span>06</span> / {t('land.faq')}</p><h2>{t('land.faqH')}</h2></Reveal>
       <div className="ms-faq-list">{faqs.map((f,i)=><details key={f.q}><summary><span className="ms-faq-n">0{i+1}</span><span>{f.q}</span><span aria-hidden="true" className="ms-faq-plus">+</span></summary><p>{f.a}</p></details>)}</div>
     </section>
-    <section className="ms-final"><div className="ms-wrap ms-final-inner"><p className="ms-kicker">FerryWala</p><h2>{t('land.finalH')}</h2><div className="ms-cta-row"><Link className="ms-btn ms-gold" to="/vendors">{t('land.ctaFind')}<Icon name="chevron" size={18}/></Link><Link className="ms-btn ms-outline" to={vendorLink}>{vendorLabel}</Link></div><div className="ms-final-sun" aria-hidden="true"/></div></section>
+    <section className="ms-final"><div className="ms-wrap ms-final-inner"><p className="ms-kicker">FerryWala</p><h2>{t('land.finalH')}</h2><div className="ms-cta-row"><Link className="ms-btn ms-gold" to="/vendors">{t('land.ctaFind')}<Icon name="chevron" size={18}/></Link><Link className="ms-btn ms-outline" to={vendorLink}>{vendorLabel}</Link></div></div></section>
     <footer className="ms-footer"><div className="ms-wrap"><div className="ms-footer-grid">
       <div><Logo/><p>{c.footer}</p><span className="ms-signature" lang="en">{c.by}</span></div>
       <nav aria-label={t('land.explore')}><h3>{t('land.explore')}</h3><Link to="/vendors">{t('land.ctaFindShort')}</Link><Link to={vendorLink}>{vendorLabel}</Link><a href="#faq">{t('land.faq')}</a></nav>
