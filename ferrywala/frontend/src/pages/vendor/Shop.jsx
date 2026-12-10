@@ -168,6 +168,7 @@ export default function Shop() {
   return (
     <div className="page narrow stack">
       <div className="spread"><h1 className="h1-sm">{t('shop.title')}</h1><Link className="link" to={`/vendors/${v.id}`}>{t('shop.preview2')}</Link></div>
+      <div className="card stack-sm"><h3>{t('directory.visibility')}</h3><p className="muted small">{t('directory.vendorHelp')}</p><Link className="btn btn-ghost" to="/vendors?scope=all">{t('directory.title')}</Link></div>
       <ImageUploader vendor={v} onChange={me.setData} />
       <Details vendor={v} onChange={me.setData} />
       <Place vendor={v} onChange={me.setData} />

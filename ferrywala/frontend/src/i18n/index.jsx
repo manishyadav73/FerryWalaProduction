@@ -4,6 +4,7 @@ import hi from './hi'
 import ta from './ta'
 import { PRODUCT_NAMES } from './products'
 import marketCopy from './marketCopy'
+import directoryCopy from './directoryCopy'
 import { homeSections } from './homeSections'
 
 import { regionalLanguages, regionalDicts, plannedLanguages } from './regional'
@@ -15,7 +16,7 @@ const settingsRows={
 }
 const settings=code=>Object.fromEntries(settingsKeys.map((k,i)=>['settings.'+k,settingsRows[code][i]]))
 const base = { en:{...en,...settings('en')}, hi:{...hi,...settings('hi')}, ta:{...ta,...settings('ta')}, ...regionalDicts }
-const DICTS = Object.fromEntries(Object.entries(base).map(([code,dict])=>[code,{...dict,...homeSections[code],...marketCopy[code]}]))
+const DICTS = Object.fromEntries(Object.entries(base).map(([code,dict])=>[code,{...dict,...homeSections[code],...marketCopy[code],...directoryCopy[code]}]))
 const source = DICTS.en
 const KEY = 'fw_lang'
 

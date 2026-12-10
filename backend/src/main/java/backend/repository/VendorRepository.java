@@ -30,6 +30,15 @@ public interface VendorRepository extends JpaRepository<Vendor, Long> {
     @Query("select v from Vendor v")
     List<Vendor> findAllWithUser(Pageable pageable);
 
+    /** Public directory is independent of GPS and never includes suspended or unconfirmed accounts. */
+    @Query("select v from Vendor v join v.user u where u.enabled = true and u.emailVerified = true "
+            + "and (:category is null or v.category = :category) "
+            + "and (:needle = '' or lower(v.shopName) like concat('%', :needle, '%') "
+            + "or lower(coalesce(v.area, '')) like concat('%', :needle, '%')) "
+            + "order by v.online desc, v.createdAt desc, v.id desc")
+    List<Vendor> findPublicDirectory(@Param("needle") String needle, @Param("category") backend.model.Category category,
+                                     Pageable pageable);
+
     long countByVerifiedTrue();
 
     long countByOnlineTrue();

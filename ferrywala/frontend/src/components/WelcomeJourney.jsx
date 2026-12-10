@@ -73,7 +73,7 @@ export default function WelcomeJourney({ role, vendor, pending, onGoOnline, busy
   if (!open) return <button className="fw-welcome-restore" type="button" onClick={() => setOpen(true)}><Icon name="sparkle"/> {c[12]}</button>
   return <section className="fw-welcome" aria-label={c[0]}>
     <div className="fw-welcome-stage">
-      <div className="fw-welcome-poster"><span className="fw-poster-roll" aria-hidden="true"/><span className="fw-poster-brand" aria-hidden="true">FERRY / WALLA</span><h2>{c[0]}</h2><strong>{c[isVendor ? 1 : 14]}</strong><p>{c[isVendor ? 2 : 19]}</p><span className="fw-welcome-signature" lang="en">Developed by <i>Manish Yadav</i></span></div>
+      <div className="fw-welcome-poster"><span className="fw-poster-roll" aria-hidden="true"/><span className="fw-poster-brand" aria-hidden="true">FERRY / WALLA</span><h2>{c[0]}</h2><strong>{c[isVendor ? 1 : 14]}</strong><p>{c[isVendor ? 2 : 19]}</p><div className="fw-creator-credit fw-creator-welcome" lang="en" dir="ltr"><span>Developed by</span><strong>Manish Yadav</strong></div></div>
       <div className="fw-market-scene"><VendorArt/></div>
       <button className="fw-welcome-close" type="button" aria-label={c[11]} onClick={() => { stopSpeaking(); setSpeaking(false); setOpen(false) }}><Icon name="x"/></button>
     </div>

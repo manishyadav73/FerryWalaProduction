@@ -5,6 +5,7 @@ import LazyMap from '../components/LazyMap'
 import LocationPicker from '../components/LocationPicker'
 import { EmptyState, ErrorState, ListSkeleton } from '../components/States'
 import VendorCard from '../components/VendorCard'
+import ShopDirectory from '../components/ShopDirectory'
 import WelcomeJourney from '../components/WelcomeJourney'
 import { useAuth } from '../context/Auth'
 import { useLocation2 } from '../context/Location'
@@ -78,22 +79,24 @@ export default function Vendors() {
   const [q, setQ] = useState(() => (params.get('q') || '').slice(0, 60))
   const [view, setView] = useState('list')
   const [changing, setChanging] = useState(false)
+  const [directory,setDirectory]=useState(params.get('scope')==='all')
+  useEffect(()=>{setDirectory(params.get('scope')==='all');setQ((params.get('q')||'').slice(0,60))},[params])
 
   const [query,setQuery] = useState(q.trim())
   const [sort,setSort] = useState('nearest')
   const [limit,setLimit] = useState(9)
   useEffect(()=>{const timer=setTimeout(()=>setQuery(q.trim()),200);return ()=>clearTimeout(timer)},[q])
   useEffect(()=>{setLimit(9)},[query,category,radius,onlineOnly,sort,location?.lat,location?.lng])
-  const { loading, error, data, reload, setData } = useAsync(
-    (signal) => (location
+  const { loading, error, data, reload } = useAsync(
+    (signal) => (location && !directory
       ? api.nearby({ lat: location.lat, lng: location.lng, radiusKm: radius, category, onlineOnly, q: query.length >= 2 ? query : '' }, signal)
       : Promise.resolve([])),
-    [location?.lat, location?.lng, radius, category, onlineOnly, query.length >= 2 ? query : ''],
+    [location?.lat, location?.lng, radius, category, onlineOnly, query.length >= 2 ? query : '', directory],
   )
 
   // Live: a vendor going online/offline updates the card without a reload.
   useLive(location ? '/topic/vendors/status' : null, (ev) => {
-    setData((list) => (list ? list.map((v) => (v.id === ev.vendorId ? { ...v, online: ev.online } : v)) : list))
+    if (!directory) reload()
   })
 
   const sorted=useMemo(()=>{
@@ -110,6 +113,15 @@ export default function Vendors() {
     return m
   }, [data, location, t])
 
+  if (directory) return <div className="page stack fw-customer-market">
+    <div className="spread"><h1>{t('directory.title')}</h1><button className="btn btn-ghost" onClick={()=>setDirectory(false)}>{t('land.ctaFindShort')}</button></div>
+    <div className="filters stack-sm fw-market-filters">
+      <input className="input" type="search" aria-label={t('vendors.searchLabel')} placeholder={t('vendors.searchPlaceholder')} value={q} maxLength={60} onChange={e=>setQ(e.target.value)}/>
+      <div className="chips scroll-x" role="group" aria-label={t('vendors.category')}><button className={'chip-btn '+(!category?'on':'')} onClick={()=>setCategory('')}>{t('common.all')}</button>{CATEGORIES.map(c=><button key={c.value} className={'chip-btn '+(category===c.value?'on':'')} onClick={()=>setCategory(c.value)}>{t('catShort.'+c.value)}</button>)}</div>
+    </div>
+    <ShopDirectory key={JSON.stringify([query,category])} query={query} category={category}/>
+  </div>
+
   if (!location || changing) {
     return (
       <div className="page narrow stack fw-customer-market">
@@ -125,6 +137,8 @@ export default function Vendors() {
           />
         </div>
         {location && <button type="button" className="btn btn-primary btn-lg" onClick={() => setChanging(false)}>{t('vendors.showHere')}</button>}
+        <button type="button" className="btn btn-ghost" onClick={()=>setDirectory(true)}>{t('directory.title')}</button>
+        <ShopDirectory key="no-location"/>
       </div>
     )
   }
@@ -137,6 +151,7 @@ export default function Vendors() {
           <h1 className="h1-sm">{t('vendors.title')}</h1>
           <button type="button" className="link" onClick={() => setChanging(true)}><Icon name="pin" size={16} /> {location.label} · {t('common.change')}</button>
         </div>
+        <button type="button" className="btn btn-ghost" onClick={()=>setDirectory(true)}>{t('directory.title')}</button>
         <div className="seg" role="tablist" aria-label={t('vendors.view')}>
           <button type="button" role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}><Icon name="list" size={16} /> {t('vendors.list')}</button>
           <button type="button" role="tab" aria-selected={view === 'map'} className={view === 'map' ? 'on' : ''} onClick={() => setView('map')}><Icon name="map" size={16} /> {t('vendors.map')}</button>

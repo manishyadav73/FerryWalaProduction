@@ -160,6 +160,7 @@ export const api = {
   resendPendingVerification: (b) => request('/auth/resend-pending-verification', { method: 'POST', body: b }),
   resendVerification: () => request('/auth/resend-verification', { method: 'POST' }),
   // public browsing
+  vendorDirectory: (p, signal) => request('/vendors/directory'+qs(p), { signal }),
   nearby: (p, signal) => request(`/vendors/nearby${qs(p)}`, { signal }),
   vendor: (id, signal) => request(`/vendors/${id}`, { signal }),
   reviewsOf: (id, signal) => request(`/vendors/${id}/reviews`, { signal }),

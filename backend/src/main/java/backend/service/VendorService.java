@@ -75,6 +75,19 @@ public class VendorService {
     }
 
     @Transactional(readOnly = true)
+    public backend.dto.VendorDtos.DirectoryPage directory(String q, Category category, int page) {
+        String needle = q == null ? "" : clean(q, 60).toLowerCase(Locale.ROOT);
+        int safePage = Math.max(0, Math.min(page, 10000));
+        int size = 20;
+        // Offset and limit stay bounded; return only public shop-card fields.
+        List<Vendor> rows = vendors.findPublicDirectory(needle, category, PageRequest.of(safePage, size));
+        var items = rows.stream().map(v -> new backend.dto.VendorDtos.DirectoryShop(
+                v.getId(), v.getShopName(), v.getCategory(), v.getArea(), v.isOnline(),
+                v.isVerified(), v.getAverageRating(), v.getRatingCount(), imageUrl(v.getImageFilename()))).toList();
+        return new backend.dto.VendorDtos.DirectoryPage(items, rows.size() == size && safePage < 10000);
+    }
+
+    @Transactional(readOnly = true)
     public VendorDetail detail(Long vendorId) {
         Vendor v = vendors.findWithUserById(vendorId)
                 .filter(x -> x.getUser().isEnabled())

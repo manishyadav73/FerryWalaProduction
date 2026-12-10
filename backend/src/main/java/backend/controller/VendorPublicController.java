@@ -24,6 +24,14 @@ public class VendorPublicController {
         this.vendors = vendors;
     }
 
+    @GetMapping("/directory")
+    public backend.dto.VendorDtos.DirectoryPage directory(
+            @RequestParam(value = "q", required = false) String q,
+            @RequestParam(value = "category", required = false) Category category,
+            @RequestParam(value = "page", defaultValue = "0") int page) {
+        return vendors.directory(q, category, page);
+    }
+
     @GetMapping("/nearby")
     public List<VendorSummary> nearby(@RequestParam("lat") double lat,
                                       @RequestParam("lng") double lng,

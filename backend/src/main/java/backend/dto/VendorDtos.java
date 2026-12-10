@@ -34,6 +34,13 @@ public final class VendorDtos {
     ) {
     }
 
+    /** Directory cards omit address and coordinates; those are not needed to browse shops. */
+    public record DirectoryShop(Long id, String shopName, Category category, String area,
+                                boolean online, boolean verified, double rating, int ratingCount,
+                                String imageUrl) {}
+
+    public record DirectoryPage(List<DirectoryShop> items, boolean hasMore) {}
+
     public record VendorDetail(VendorSummary vendor, List<ProductDtos.ProductDto> products) {
     }
 
